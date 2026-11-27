@@ -1599,4 +1599,6 @@ export default {
   "Main": "Utama",
   "Footer": "Kaki halaman",
   "Notice": "Pemberitahuan",
+  "Donut": "Donat",
+  "Bars": "Batang",
 };

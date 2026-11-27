@@ -2,6 +2,7 @@
 import { tr } from '../lib/i18n';
 import { ref, computed, onMounted } from 'vue';
 import { api } from '../lib/api';
+import { docLang } from '../lib/docLang';
 import { QUESTIONS, SECTIONS } from '../lib/surveyQuestions';
 
 const rows = ref([]);
@@ -51,7 +52,7 @@ const cards = computed(() => QUESTIONS.map((q) => {
     card.bars = Array.from({ length: 11 }, (_, k) => ({ label: String(k), n: s.filter((v) => v === k).length }));
     card.nps = s.length ? Math.round(((s.filter((v) => v >= 9).length - s.filter((v) => v <= 6).length) / s.length) * 100) : '–';
   } else if (q.type === 'choice') {
-    card.bars = q.options.map(([value, en]) => ({ label: en, n: vals.filter((v) => v === value).length }));
+    card.bars = q.options.map(([value, en, id]) => ({ label: docLang.value === 'id' ? id : en, n: vals.filter((v) => v === value).length }));
   } else card.texts = vals;
   return card;
 }));
@@ -77,7 +78,7 @@ function exportCsv() {
         </select>
         <div class="inline-flex rounded-md border border-slate-300 dark:border-slate-700 overflow-hidden text-xs" role="group" :aria-label="tr('Chart style')">
           <button v-for="[v, label] in [['donut', 'Donut'], ['bars', 'Bars']]" :key="v" type="button" @click="setView(v)" :aria-pressed="view === v"
-                  class="px-2 py-1 font-medium" :class="view === v ? 'bg-slate-800 text-white dark:bg-slate-600' : 'text-slate-500 dark:text-slate-400'">{{ label }}</button>
+                  class="px-2 py-1 font-medium" :class="view === v ? 'bg-slate-800 text-white dark:bg-slate-600' : 'text-slate-500 dark:text-slate-400'">{{ tr(label) }}</button>
         </div>
         <button @click="exportCsv" :disabled="!shown.length" class="row-action-btn">{{ tr('Export CSV') }}</button>
       </div>
@@ -88,18 +89,18 @@ function exportCsv() {
     <p v-else-if="loading" class="text-sm text-slate-500 dark:text-slate-400">…</p>
     <template v-else>
       <section v-for="s in SECTIONS" :key="s.id" class="mb-8">
-        <h2 class="font-semibold text-sm uppercase tracking-wide text-amber-700 dark:text-amber-400 mb-3">{{ s.title.en }}</h2>
+        <h2 class="font-semibold text-sm uppercase tracking-wide text-amber-700 dark:text-amber-400 mb-3">{{ s.title[docLang] }}</h2>
         <div class="space-y-3">
           <div v-for="c in cards.filter((x) => x.q.section === s.id)" :key="c.q.id"
                class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
             <div class="flex items-baseline gap-2">
-              <h3 class="text-sm font-medium flex-1">{{ c.q.q.en }}</h3>
+              <h3 class="text-sm font-medium flex-1">{{ c.q.q[docLang] }}</h3>
               <span v-if="c.mean !== undefined" class="text-xs tabular-nums text-slate-500 dark:text-slate-400">{{ tr('mean {n}', { n: c.mean }) }}</span>
               <span v-if="c.nps !== undefined" class="text-xs tabular-nums text-slate-500 dark:text-slate-400">NPS {{ c.nps }}</span>
               <span class="text-xs tabular-nums text-slate-500 dark:text-slate-400">n={{ c.n }}</span>
             </div>
             <div v-if="c.q.type === 'choice' && view === 'donut'" class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <svg viewBox="0 0 100 100" class="w-28 h-28 shrink-0" role="img" :aria-label="c.q.q.en">
+              <svg viewBox="0 0 100 100" class="w-28 h-28 shrink-0" role="img" :aria-label="c.q.q[docLang]">
                 <circle cx="50" cy="50" :r="R_" fill="none" stroke-width="14" class="stroke-slate-100 dark:stroke-slate-800" />
                 <template v-for="g in segs(c)" :key="g.label">
                   <circle v-if="g.full" cx="50" cy="50" :r="R_" fill="none" stroke-width="14" :stroke="g.color" />

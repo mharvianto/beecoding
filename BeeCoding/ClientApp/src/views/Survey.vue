@@ -3,6 +3,7 @@ import { ref, computed, onMounted } from 'vue';
 import { api } from '../lib/api';
 import { useAuth } from '../stores/auth';
 import { docLang } from '../lib/docLang';
+import { tr } from '../lib/i18n';
 import { SECTIONS, forWho } from '../lib/surveyQuestions';
 
 const auth = useAuth();
@@ -63,7 +64,7 @@ async function save() {
       <template v-else>{{ lang === 'id'
         ? `Kerjakan dan kirim beberapa soal dulu (Practice atau board), lalu kembali ke sini. Progres: ${status.have}/${status.need} submission selesai.`
         : `Solve and submit a few problems first (Practice or a board), then come back. Progress: ${status.have}/${status.need} finished submissions.` }}</template>
-      <div class="mt-3"><RouterLink to="/practice" class="font-semibold underline">Practice</RouterLink></div>
+      <div class="mt-3"><RouterLink to="/practice" class="font-semibold underline">{{ tr('Practice') }}</RouterLink></div>
     </div>
     <form v-else @submit.prevent="save" class="space-y-8">
       <section v-for="s in sections" :key="s.id">
