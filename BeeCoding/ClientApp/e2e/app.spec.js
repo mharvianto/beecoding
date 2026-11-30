@@ -8,6 +8,15 @@ async function signIn(page, email = 'teacher@demo.test', password = 'password') 
   if (password === 'password') await page.waitForURL(/\/boards$/);   // the session cookie must exist before the test navigates on
 }
 
+// Sign in as the demo teacher with the saved tour answer set first (null = never asked). Done over the API, before the app
+// loads, so the app does not reload itself to apply preferences halfway through a test.
+async function teacherWithTour(page, tour) {
+  const ok = (r) => expect(r.ok()).toBeTruthy();
+  ok(await page.request.post('/api/auth/login', { data: { email: 'teacher@demo.test', password: 'password' } }));
+  ok(await page.request.put('/api/me/preferences', { data: { values: { 'beecoding.tour': tour } } }));
+  await page.goto('/boards');
+}
+
 test('a wrong password is refused and the right one lands on Boards', async ({ page }) => {
   await signIn(page, 'teacher@demo.test', 'not-the-password');
   await expect(page.getByRole('alert')).toBeVisible();
@@ -88,7 +97,7 @@ test('a new student is offered the page tour once, each page shows its own, and 
 });
 
 test('a teacher gets the teacher tour on boards, a board and its problems', async ({ page }) => {
-  await signIn(page);
+  await teacherWithTour(page, null);
   await page.getByRole('button', { name: 'Start tour' }).click();
   const tour = page.locator('.driver-popover'), title = tour.locator('.driver-popover-title');
   const walk = async (titles) => {
@@ -103,8 +112,7 @@ test('a teacher gets the teacher tour on boards, a board and its problems', asyn
 });
 
 test('the Practice list and the problem editor have their own tours', async ({ page }) => {
-  await signIn(page);
-  await page.evaluate(() => localStorage.setItem('beecoding.tour', 't-boards'));   // already said yes
+  await teacherWithTour(page, 't-boards');   // already said yes
   const tour = page.locator('.driver-popover'), title = tour.locator('.driver-popover-title');
   const walk = async (titles) => {
     for (const t of titles) { await expect(title).toHaveText(t); await tour.locator('.driver-popover-next-btn').click(); }
