@@ -345,6 +345,12 @@ public record SysstatResultDto(string Hostname, string Metric, List<SysstatPoint
 public record SysstatDayDto(string Start, double Avg, double Max, int Samples);
 public record SysstatDailyDto(string Hostname, string Metric, List<SysstatDayDto> Days);
 
+/// <summary>Board and practice submissions in one stretch of a day.</summary>
+public record AdminDayWindowDto(int ActiveUsers, int Submissions, int Accepted);
+public record AdminActiveBoardDto(string Slug, string Title, int Students, int Submissions, int Accepted, DateTime LastAt);
+/// <summary>Today so far (the caller's local day), the same stretch one week earlier, and today's busiest boards.</summary>
+public record AdminTodayDto(AdminDayWindowDto Today, AdminDayWindowDto WeekAgo, List<AdminActiveBoardDto> Boards);
+
 /// <summary>Time from submit to verdict (queue wait + compile + run), bucketed by hour (UTC).</summary>
 public record AdminJudgeLatencyBucket(DateTime HourUtc, int Count, double AvgSeconds, double P95Seconds, double MaxSeconds);
 /// <summary>Unfinished = still Queued/Running after more than 2 minutes: judging takes a fraction of a second, so those

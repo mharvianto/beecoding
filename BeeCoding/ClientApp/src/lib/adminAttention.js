@@ -34,3 +34,13 @@ export function statusTiles({ system, latency }) {
   }
   return tiles;
 }
+
+/** Today's three numbers beside the same hours a week ago. No submissions has no acceptance rate: a dash, not 0%. */
+export function todayTiles({ today, weekAgo }) {
+  const rate = (w) => (w.submissions ? `${Math.round((100 * w.accepted) / w.submissions)}%` : '—');
+  return [
+    { label: 'Active users', value: today.activeUsers, before: weekAgo.activeUsers },
+    { label: 'Submissions', value: today.submissions, before: weekAgo.submissions },
+    { label: 'Acceptance rate', value: rate(today), before: rate(weekAgo) },
+  ];
+}

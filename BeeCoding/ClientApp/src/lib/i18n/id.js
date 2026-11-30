@@ -1705,4 +1705,12 @@ export default {
   "Hourly": "Per jam",
   "Daily": "Harian",
   "Weekly": "Mingguan",
+  "Checked at {time} · refreshes every minute": "Diperiksa pukul {time} · diperbarui tiap menit",
+  "Today’s numbers could not be loaded.": "Angka hari ini tidak bisa dimuat.",
+  "Same hours a week ago: {n}": "Jam yang sama seminggu lalu: {n}",
+  "Busiest boards today": "Board teraktif hari ini",
+  "No board submissions yet today.": "Belum ada kiriman board hari ini.",
+  "Active users": "Pengguna aktif",
+  "{s} people · {n} submissions · {a} accepted · last {time}": "{s} orang · {n} kiriman · {a} diterima · terakhir {time}",
+  "Acceptance rate": "Persentase diterima",
 };

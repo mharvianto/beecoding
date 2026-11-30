@@ -136,4 +136,6 @@ test('the admin dashboard lists what needs action and the system status', async 
   await expect(page.getByRole('heading', { name: 'System status' })).toBeVisible();
   await expect(page.getByText('Some checks did not answer')).toHaveCount(0);
   await expect(page.getByText('reachable', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Busiest boards today' })).toBeVisible();
+  await expect(page.getByText('could not be loaded')).toHaveCount(0);
 });
