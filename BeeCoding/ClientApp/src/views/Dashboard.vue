@@ -58,7 +58,7 @@ async function join() {
     </p>
 
     <div class="grid sm:grid-cols-2 gap-4 mb-8">
-      <div v-if="auth.isTeacher" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+      <div v-if="auth.isTeacher" data-tour="create-board" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
         <h2 class="font-semibold mb-2 text-sm text-slate-600 dark:text-slate-300">{{ tr('Create a board') }}</h2>
         <form @submit.prevent="createBoard" class="flex gap-2">
           <input v-model="newTitle" :placeholder="tr('Board title')" :aria-label="tr('Board title')" required

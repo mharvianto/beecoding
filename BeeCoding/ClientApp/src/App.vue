@@ -174,7 +174,7 @@ onBeforeUnmount(() => {
           <RouterLink v-if="journeyOpen || (auth.user?.isAdmin && !journeyOff)" to="/journey" @click="mobileNavOpen = false">{{ tr('Journey') }}</RouterLink>
           <RouterLink to="/playground" @click="mobileNavOpen = false">{{ tr('Playground') }}</RouterLink>
           <RouterLink to="/leaderboard" @click="mobileNavOpen = false">{{ tr('Leaderboard') }}</RouterLink>
-          <RouterLink to="/bank" @click="mobileNavOpen = false">{{ auth.isTeacher ? tr('Problem bank') : tr('My problems') }}</RouterLink>
+          <RouterLink to="/bank" data-tour="nav-bank" @click="mobileNavOpen = false">{{ auth.isTeacher ? tr('Problem bank') : tr('My problems') }}</RouterLink>
         </nav>
 
         <div class="order-3 ml-auto flex items-center gap-2 sm:gap-3 text-sm shrink-0">

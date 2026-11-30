@@ -86,3 +86,18 @@ test('a new student is offered the page tour once, each page shows its own, and 
   await page.getByRole('button', { name: 'Show page tour' }).click();
   await expect(tour).toContainText('Read the problem');
 });
+
+test('a teacher gets the teacher tour on boards, a board and its problems', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('button', { name: 'Start tour' }).click();
+  const tour = page.locator('.driver-popover'), title = tour.locator('.driver-popover-title');
+  const walk = async (titles) => {
+    for (const t of titles) { await expect(title).toHaveText(t); await tour.locator('.driver-popover-next-btn').click(); }
+    await expect(tour).toBeHidden();
+  };
+  await walk(['Create a board', 'Problem bank', 'Your account']);
+  await page.goto('/boards/demo-board');
+  await walk(['Share the join code', 'Problems', 'Follow the class', 'Board settings']);
+  await page.locator('[data-tour=board-problems]').click();
+  await walk(['Add a problem', 'From the bank', 'Groups']);
+});

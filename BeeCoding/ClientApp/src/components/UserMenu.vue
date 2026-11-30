@@ -16,7 +16,7 @@ const emit = defineEmits(['logout']);
 const auth = useAuth();
 const open = ref(false);
 const route = useRoute();
-const hasTour = computed(() => !auth.isTeacher && !!tourFor(route.path));
+const hasTour = computed(() => !!tourFor(route.path, auth.isTeacher));
 const reports = useProblemReports();
 onMounted(() => { if (auth.isTeacher) reports.refresh(); });
 

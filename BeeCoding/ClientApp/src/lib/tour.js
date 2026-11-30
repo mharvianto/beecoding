@@ -1,4 +1,5 @@
-// The page tours for students: a few highlighted steps on Boards, a board, and the two solve pages (driver.js, loaded on use).
+// The page tours: a few highlighted steps (driver.js, loaded on use). Students: Boards, a board, the two solve pages. Teachers
+// ('t-' ids): Boards, a board, its problem list.
 // The state is one synced preference: absent = not asked yet, 'off' = said no, otherwise the tours already shown ("boards,solve").
 // A step names an element by its data-tour attribute and is left out when that element is not on the screen (phone menu, folded pane).
 import { ref } from 'vue';
@@ -24,11 +25,28 @@ export const TOURS = {
     ['submit', 'Submit', 'Submit sends your code to be graded against all test cases.'],
     ['history', 'Your results', 'Each submission and its verdict appears here.'],
   ],
+  't-boards': [
+    ['create-board', 'Create a board', 'One board per class. Type a title, press Create, then open the board from the list below.'],
+    ['nav-bank', 'Problem bank', 'Keep your own problems here and copy them to any board.'],
+    ['user-menu', 'Your account', 'Settings are here. You can also show a page tour again from this menu.'],
+  ],
+  't-board': [
+    ['join-code', 'Share the join code', 'Students type this code to join. The QR code is handy on a projector.'],
+    ['board-problems', 'Problems', 'Open this to add problems and manage them.'],
+    ['board-view', 'Follow the class', 'Watch progress live, as a wall of cards or as a grid.'],
+    ['board-settings', 'Board settings', 'Exam settings, lecturing mode, live code and the plagiarism check are here.'],
+  ],
+  't-problems': [
+    ['add-problem', 'Add a problem', 'Write a new one. Without a group it starts as a draft, which students cannot see until you show it.'],
+    ['from-bank', 'From the bank', 'Copy a problem from your bank or the public bank.'],
+    ['add-group', 'Groups', 'Put problems into a session, with its own schedule and exam settings.'],
+  ],
 };
 
-export function tourFor(path) {
-  if (path === '/boards') return 'boards';
-  if (/^\/boards\/[^/]+$/.test(path)) return 'board';
+export function tourFor(path, teacher = false) {
+  if (path === '/boards') return teacher ? 't-boards' : 'boards';
+  if (/^\/boards\/[^/]+$/.test(path)) return teacher ? 't-board' : 'board';
+  if (teacher) return /^\/boards\/[^/]+\/problems$/.test(path) ? 't-problems' : null;
   if (/^\/boards\/[^/]+\/problems\/(?!new$)[^/]+$/.test(path) || /^\/practice\/[^/]+$/.test(path)) return 'solve';
   return null;
 }

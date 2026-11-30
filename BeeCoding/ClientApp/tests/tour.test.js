@@ -3,13 +3,17 @@ import { TOUR_KEY, tourFor, tourState, markTourSeen, declineTours, visibleTarget
 
 beforeEach(() => localStorage.clear());
 
-test('only the student pages have a tour', () => {
+test('each role has its own tours, only on its pages', () => {
   expect(tourFor('/boards')).toBe('boards');
   expect(tourFor('/boards/demo')).toBe('board');
   expect(tourFor('/boards/demo/problems/sum')).toBe('solve');
   expect(tourFor('/practice/sum')).toBe('solve');
   for (const p of ['/practice', '/boards/demo/problems', '/boards/demo/problems/new', '/boards/demo/problems/sum/edit', '/account'])
     expect(tourFor(p)).toBeNull();
+  expect(tourFor('/boards', true)).toBe('t-boards');
+  expect(tourFor('/boards/demo', true)).toBe('t-board');
+  expect(tourFor('/boards/demo/problems', true)).toBe('t-problems');
+  for (const p of ['/boards/demo/problems/sum', '/practice/sum', '/boards/demo/stats']) expect(tourFor(p, true)).toBeNull();
 });
 
 test('asked once, then each page once; a no stays a no', () => {

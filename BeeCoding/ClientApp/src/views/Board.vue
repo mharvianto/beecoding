@@ -293,7 +293,7 @@ onBeforeUnmount(async () => {
       </div>
       <div class="text-sm text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-3 gap-y-1 whitespace-nowrap">
         <span v-if="presence.length"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1 align-middle"></span>{{ tr('{n} online', { n: presence.length }) }}</span>
-        <span v-if="isStaff" class="flex items-center gap-2">
+        <span v-if="isStaff" data-tour="join-code" class="flex items-center gap-2">
           {{ tr('Join code:') }} <span class="font-mono font-semibold text-slate-700 dark:text-slate-200">{{ board.joinCode }}</span>
           <button @click="showQr = !showQr"
                   class="text-xs px-1.5 py-0.5 rounded border border-slate-300 dark:border-slate-700 hover:border-amber-400 dark:hover:border-amber-500">
@@ -387,7 +387,7 @@ onBeforeUnmount(async () => {
 
       <span v-if="boardExamLabels.length" class="text-xs font-semibold px-2 py-1 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300 sm:ml-auto"
             :title="tr('Exam settings for ungrouped problems')"><Icon name="lock" /> {{ boardExamLabels.map((l) => tr(l)).join(' · ') }}{{ hasGroups ? ' ' + tr('(ungrouped)') : '' }}</span>
-      <div class="sm:relative" :class="boardExamLabels.length ? '' : 'sm:ml-auto'" v-click-outside="() => (settingsOpen = false)">
+      <div data-tour="board-settings" class="sm:relative" :class="boardExamLabels.length ? '' : 'sm:ml-auto'" v-click-outside="() => (settingsOpen = false)">
         <button @click="settingsOpen = !settingsOpen"
                 class="px-3 py-1.5 rounded-lg text-sm font-medium border bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700">
           <Icon name="settings" /> {{ tr('Settings') }}

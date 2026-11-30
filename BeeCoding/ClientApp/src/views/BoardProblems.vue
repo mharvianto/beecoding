@@ -310,15 +310,15 @@ async function reorderGroupTo(id, target, pos) {
     <div class="flex items-center justify-between gap-2 flex-wrap mt-2 mb-4">
       <h1 class="text-xl font-bold">{{ tr('Problems') }}</h1>
       <div v-if="isStaff" class="flex items-center gap-2 flex-wrap">
-        <button @click="editingGroup = null"
+        <button data-tour="add-group" @click="editingGroup = null"
                 class="px-3 py-1.5 rounded-lg text-sm font-medium border bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700">
           <Icon name="folder" /> {{ tr('Add group') }}
         </button>
-        <button @click="openBank()"
+        <button data-tour="from-bank" @click="openBank()"
                 class="px-3 py-1.5 rounded-lg text-sm font-medium border bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700">
           <Icon name="book" /> {{ tr('From bank') }}
         </button>
-        <button @click="router.push(`/boards/${slug}/problems/new`)" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-amber-500 text-slate-900">
+        <button data-tour="add-problem" @click="router.push(`/boards/${slug}/problems/new`)" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-amber-500 text-slate-900">
           {{ tr('+ Add problem') }}
         </button>
       </div>

@@ -5,10 +5,10 @@ import { useRoute } from 'vue-router';
 import { useAuth } from '../stores/auth';
 import { TOURS, tourFor, tourState, tourReplay, markTourSeen, declineTours, visibleTarget, startTour } from '../lib/tour';
 
-// Offers the tour once (a small card, nothing is blocked); after a yes, each other student page shows its own the first time.
+// Offers the tour once (a small card, nothing is blocked); after a yes, each other page with a tour shows its own the first time.
 const auth = useAuth();
 const route = useRoute();
-const id = computed(() => (auth.user?.role === 'Student' && !auth.mustSetupMfa && !auth.mustVerify ? tourFor(route.path) : null));
+const id = computed(() => (auth.user && !auth.mustSetupMfa && !auth.mustVerify ? tourFor(route.path, auth.isTeacher) : null));
 const offer = ref(false);
 let running = null;
 let timer = null;
@@ -56,7 +56,7 @@ function decline() { declineTours(); offer.value = false; }
 
 <template>
   <div v-if="offer" role="region" :aria-label="tr('Page tour')"
-       class="fixed z-50 right-4 bottom-4 max-w-xs rounded-xl border border-amber-300 dark:border-amber-500/40 bg-white dark:bg-slate-900 shadow-lg p-4 text-sm">
+       class="fixed z-30 right-4 bottom-4 max-w-xs rounded-xl border border-amber-300 dark:border-amber-500/40 bg-white dark:bg-slate-900 shadow-lg p-4 text-sm">
     <p class="font-semibold mb-1">{{ tr('New here?') }}</p>
     <p class="text-slate-600 dark:text-slate-300 mb-3">{{ tr('A short tour shows where things are on this page.') }}</p>
     <div class="flex gap-2 justify-end">
