@@ -72,6 +72,15 @@ public class OrgAdminController(AppDbContext db, OrgAccess access, AuditLog audi
             aiToday, aiMonth);
     }
 
+    /// <summary>Today and today's busiest boards, from this org's boards only (practice is not org-scopable), see <see cref="TodayStats"/>.</summary>
+    [HttpGet("{orgId:int}/dashboard/today")]
+    public async Task<ActionResult<AdminTodayDto>> DashboardToday(int orgId)
+    {
+        if (!await _access.CanManageAsync(UserId, ActorEmail, orgId)) return Forbid();
+        return await TodayStats.BuildAsync(await UserClock.LocalNowAsync(_db, UserId),
+            _db.Submissions.Where(s => s.Problem!.Board!.OrganizationId == orgId), practice: null);
+    }
+
     /// <summary>Active-users + submissions over time, scoped to this org's boards only
     /// (bank/practice activity isn't org-scopable — a bank problem belongs to a user, not
     /// an org), with a selectable bucket size (hour/day/week) — same TimeBucketing helper

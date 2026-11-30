@@ -183,3 +183,15 @@ test('a new student is guided from Practice to an accepted Halo Dunia', async ({
   await expect(done).toHaveCount(5, { timeout: 20_000 });
   await expect(guide.getByRole('link', { name: 'Pick your next problem' })).toBeVisible();
 });
+
+test('the organization dashboard shows today and its Submissions card opens that tab', async ({ page }) => {
+  await teacherWithTour(page, 'off');
+  const made = await page.request.post('/api/admin-ui/organizations', { data: { name: 'E2E Org', slug: `e2e-org-${Date.now()}` } });
+  expect(made.ok()).toBeTruthy();
+  const org = await made.json();
+  await page.goto(`/org-admin/${org.slug}`);
+  await expect(page.getByRole('heading', { name: 'Busiest boards today' })).toBeVisible();
+  await expect(page.getByText('could not be loaded')).toHaveCount(0);
+  await page.getByRole('button', { name: /^Submissions.*accepted/ }).click();
+  await expect(page).toHaveURL(new RegExp(`/org-admin/${org.slug}/submissions`));
+});

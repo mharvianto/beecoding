@@ -1,13 +1,15 @@
 <script setup>
 // The admin landing tab: what needs action, how the system is doing, then the totals and charts.
 import { tr } from '../lib/i18n';
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { api } from '../lib/api';
 import { hasData } from '../lib/hasData';
 import { tableView } from '../lib/tableView';
 import { fmt, when, actionBadgeClass, shortDate } from '../lib/adminFormat';
-import { attentionFrom, statusTiles, todayTiles } from '../lib/adminAttention';
+import { attentionFrom, statusTiles } from '../lib/adminAttention';
+import { useLiveRefresh } from '../lib/liveRefresh';
+import DashboardToday from './DashboardToday.vue';
 import Icon from './Icon.vue';
 import MiniLineChart from './MiniLineChart.vue';
 import TopicBarChart from './TopicBarChart.vue';
@@ -33,7 +35,6 @@ const dashboardStale = ref(false);   // the totals on screen are older than the 
 const attention = computed(() => attentionFrom({ dashboard: dashboardStale.value ? null : dashboard.value, ...status.value }));
 const today = ref(null);
 const todayFailed = ref(false);
-const clock = (d) => new Date(d.endsWith('Z') ? d : d + 'Z').toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 // Never keep yesterday's answer on screen as today's: a failed load clears it and says so.
 async function loadToday() {
   today.value = await api.get('/api/admin-ui/dashboard/today').catch(() => null);
@@ -56,7 +57,6 @@ async function loadDashboard() {
   status.value = null;
   dashboard.value = null;
   dashboardStale.value = false;
-  busy = true;
   try {
     const [d, topics] = await Promise.all([
       api.get('/api/admin-ui/dashboard'),
@@ -66,7 +66,6 @@ async function loadDashboard() {
     topicStats.value = topics;
     await Promise.all([loadStatus(), loadToday(), loadEngagement(), loadAiEngagement()]);
   } catch (e) { err.value = e.message; await Promise.all([loadStatus(), loadToday()]); }
-  finally { busy = false; }
 }
 
 function periodsFor(granularity) {
@@ -107,37 +106,22 @@ const aiCallPoints = () => (aiEngagementStats.value || []).map((w) => ({ label: 
 const aiTokenPoints = () => (aiEngagementStats.value || []).map((w) => ({ label: shortDate(w.periodStart), value: w.totalTokens }));
 const topicBarItems = () => (topicStats.value || []).map((t) => ({ label: t.tag, value: t.attempts, rate: t.acceptRate }));
 
-// Every minute while the tab is in front: the action list, status, today and the counts, without blanking the page.
-// The charts and topics change slowly and wait for the refresh button.
-const REFRESH_MS = 60_000;
-let busy = false;
-let timer = null;
-let lastLive = Date.now();
-async function refreshLive() {
-  if (busy || document.visibilityState !== 'visible') return;
-  busy = true;
-  try {
-    const d = await api.get('/api/admin-ui/dashboard').catch(() => null);
-    if (d) dashboard.value = d;
-    dashboardStale.value = !d;
-    await Promise.all([loadStatus(), loadToday()]);
-    lastLive = Date.now();
-  } finally { busy = false; }
-}
-function onVisible() { if (Date.now() - lastLive >= REFRESH_MS) refreshLive(); }
-
-onMounted(() => {
-  loadDashboard();
-  timer = setInterval(refreshLive, REFRESH_MS);
-  document.addEventListener('visibilitychange', onVisible);
+// Every minute: the action list, status, today and the counts, without blanking the page. The charts and topics change
+// slowly and wait for the refresh button.
+const live = useLiveRefresh(async () => {
+  const d = await api.get('/api/admin-ui/dashboard').catch(() => null);
+  if (d) dashboard.value = d;
+  dashboardStale.value = !d;
+  await Promise.all([loadStatus(), loadToday()]);
 });
-onBeforeUnmount(() => { clearInterval(timer); document.removeEventListener('visibilitychange', onVisible); });
+
+onMounted(() => live.during(loadDashboard));
 </script>
 
 <template>
   <section class="space-y-5">
     <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
-      <button type="button" @click="loadDashboard" class="row-action-btn">{{ tr('↻ refresh') }}</button>
+      <button type="button" @click="live.during(loadDashboard)" class="row-action-btn">{{ tr('↻ refresh') }}</button>
       <span v-if="checkedAt">{{ tr('Checked at {time} · refreshes every minute', { time: checkedAt }) }}</span>
     </div>
     <p v-if="err" role="alert" class="text-sm text-red-600 dark:text-red-400">{{ tr(err) }}</p>
@@ -179,32 +163,7 @@ onBeforeUnmount(() => { clearInterval(timer); document.removeEventListener('visi
       </dl>
     </div>
 
-    <div v-if="today || todayFailed">
-      <h2 class="font-semibold text-sm mb-2">{{ tr('Today') }}</h2>
-      <p v-if="todayFailed" role="alert" class="text-sm text-rose-700 dark:text-rose-300">{{ tr('Today’s numbers could not be loaded.') }}</p>
-      <dl v-else class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div v-for="t in todayTiles(today)" :key="t.label" class="border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3">
-          <dt class="text-xs text-slate-500 dark:text-slate-400">{{ tr(t.label) }}</dt>
-          <dd class="text-2xl font-bold">{{ t.value }}</dd>
-          <dd class="text-[11px] text-slate-500 dark:text-slate-400">{{ tr('Same hours a week ago: {n}', { n: t.before }) }}</dd>
-        </div>
-      </dl>
-    </div>
-
-    <div v-if="today">
-      <h2 class="font-semibold text-sm mb-2">{{ tr('Busiest boards today') }}</h2>
-      <p v-if="!today.boards.length" class="text-sm text-slate-500 dark:text-slate-400">{{ tr('No board submissions yet today.') }}</p>
-      <ul v-else class="border border-slate-200 dark:border-slate-800 rounded-xl divide-y divide-slate-100 dark:divide-slate-800">
-        <li v-for="b in today.boards" :key="b.slug">
-          <RouterLink :to="`/boards/${b.slug}`" class="flex flex-wrap items-baseline gap-x-3 px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-slate-800/60">
-            <span class="font-medium flex-1 min-w-40 truncate">{{ b.title }}</span>
-            <span class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-              {{ tr('{s} people · {n} submissions · {a} accepted · last {time}', { s: b.students, n: b.submissions, a: b.accepted, time: clock(b.lastAt) }) }}
-            </span>
-          </RouterLink>
-        </li>
-      </ul>
-    </div>
+    <DashboardToday :today="today" :failed="todayFailed" link-boards />
 
     <h2 v-if="dashboard" class="font-semibold text-sm">{{ tr('All time') }}</h2>
     <div v-if="dashboard" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">

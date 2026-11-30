@@ -44,32 +44,10 @@ public class AdminAnalyticsController(AppDbContext db, PlatformRuntimeConfig run
             .ToList();
     }
 
-    /// <summary>The dashboard's "today": from the caller's local midnight until now, compared with the same hours seven days
-    /// ago (a whole day against a half-finished one would always look like a drop).</summary>
+    /// <summary>The dashboard's "today" across the platform: see <see cref="TodayStats"/>.</summary>
     [HttpGet("dashboard/today")]
-    public async Task<ActionResult<AdminTodayDto>> DashboardToday()
-    {
-        var now = DateTime.UtcNow;
-        var local = await UserClock.LocalNowAsync(_db, UserId);
-        var start = now - local.TimeOfDay;
-
-        async Task<AdminDayWindowDto> Window(DateTime from, DateTime to)
-        {
-            var board = await _db.Submissions.Where(s => s.CreatedAt >= from && s.CreatedAt <= to).Select(s => new { s.UserId, s.Verdict }).ToListAsync();
-            var bank = await _db.BankSubmissions.Where(s => s.CreatedAt >= from && s.CreatedAt <= to).Select(s => new { s.UserId, s.Verdict }).ToListAsync();
-            var all = board.Concat(bank).ToList();
-            return new(all.Select(x => x.UserId).Distinct().Count(), all.Count, all.Count(x => x.Verdict == Verdict.Accepted));
-        }
-
-        var rows = await _db.Submissions.Where(s => s.CreatedAt >= start)
-            .Select(s => new { s.Problem!.Board!.Slug, s.Problem.Board.Title, s.UserId, s.Verdict, s.CreatedAt }).ToListAsync();
-        var boards = rows.GroupBy(x => new { x.Slug, x.Title })
-            .Select(g => new AdminActiveBoardDto(g.Key.Slug, g.Key.Title, g.Select(x => x.UserId).Distinct().Count(), g.Count(),
-                g.Count(x => x.Verdict == Verdict.Accepted), DateTime.SpecifyKind(g.Max(x => x.CreatedAt), DateTimeKind.Utc)))
-            .OrderByDescending(b => b.Submissions).ThenByDescending(b => b.LastAt).Take(5).ToList();
-
-        return new AdminTodayDto(await Window(start, now), await Window(start.AddDays(-7), now.AddDays(-7)), boards);
-    }
+    public async Task<ActionResult<AdminTodayDto>> DashboardToday() =>
+        await TodayStats.BuildAsync(await UserClock.LocalNowAsync(_db, UserId), _db.Submissions, _db.BankSubmissions);
 
     [HttpGet("analytics/ai-usage.csv")]
     public async Task<IActionResult> AiUsageCsv() => CsvFile(await AiUsageRowsAsync(), "ai-usage.csv");

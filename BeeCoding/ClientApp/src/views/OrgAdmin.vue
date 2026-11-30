@@ -17,6 +17,8 @@ import SubmissionDiffView from '../components/SubmissionDiffView.vue';
 import { useUrlQuery, lastPage } from '../lib/urlQuery';
 import BulkAddPanel from '../components/BulkAddPanel.vue';
 import { tableView } from '../lib/tableView';
+import { useLiveRefresh } from '../lib/liveRefresh';
+import DashboardToday from '../components/DashboardToday.vue';
 
 const confirmDialog = useConfirmDialog();
 const route = useRoute();
@@ -33,6 +35,24 @@ const err = ref('');
 const summary = ref(null);
 const dashboard = ref(null);
 const topicStats = ref(null);
+const today = ref(null);
+const todayFailed = ref(false);
+const checkedAt = ref('');
+// A failed load clears the numbers and says so; an answer for an organization no longer selected is dropped.
+async function loadToday() {
+  const id = orgId.value;
+  const r = await api.get(`/api/org-admin/${id}/dashboard/today`).catch(() => null);
+  if (id !== orgId.value) return;
+  today.value = r; todayFailed.value = !r;
+  if (r) checkedAt.value = new Date().toLocaleTimeString();
+}
+const live = useLiveRefresh(async () => {
+  const id = orgId.value;
+  if (!id || tab.value !== 'dashboard') return;
+  const d = await api.get(`/api/org-admin/${id}/dashboard`).catch(() => null);
+  if (d && id === orgId.value) dashboard.value = d;
+  await loadToday();
+});
 
 // granularity choice persists per-browser (not per-org) — same toggle regardless of which
 // org you're looking at
@@ -125,7 +145,7 @@ async function loadOrgs() {
 
 function selectOrg(id) {
   orgId.value = id;
-  summary.value = null; dashboard.value = null; engagementStats.value = null; aiEngagementStats.value = null; topicStats.value = null; hintEffect.value = null;
+  summary.value = null; dashboard.value = null; today.value = null; todayFailed.value = false; checkedAt.value = ''; engagementStats.value = null; aiEngagementStats.value = null; topicStats.value = null; hintEffect.value = null;
   members.value = null; invites.value = []; notice.value = ''; boards.value = null; aiSettings.value = null; aiProvider.value = null; aiExtras.value = null; imageUsage.value = null;
   ltiPlatforms.value = null; ltiToolConfig.value = null; ltiEditing.value = null;
   const org = orgs.value?.find((o) => o.id === id);
@@ -157,7 +177,7 @@ function loadTab(id, force = false) {
   if (!orgId.value) return;
   if (force) submissionRows.value = null;
   loadSummary();
-  if (id === 'dashboard' && !dashboard.value) loadDashboard();
+  if (id === 'dashboard') { if (dashboard.value) live.run(); else live.during(loadDashboard); }
   else if (id === 'members') { if (!members.value) loadMembers(); loadImageUsage(); }
   else if (id === 'boards' && !boards.value) loadBoards();
   else if (id === 'submissions') {
@@ -190,7 +210,7 @@ async function loadDashboard() {
     ]);
     dashboard.value = d;
     topicStats.value = topics;
-    await Promise.all([loadEngagement(), loadAiEngagement(), loadHintEffect()]);
+    await Promise.all([loadToday(), loadEngagement(), loadAiEngagement(), loadHintEffect()]);
   } catch (e) { err.value = e.message; }
 }
 
@@ -544,7 +564,14 @@ onMounted(() => { url.read(); loadOrgs(); });
 
       <!-- Dashboard -->
       <section v-show="tab === 'dashboard'" class="space-y-5">
-        <button @click="loadDashboard" class="text-xs text-slate-500 dark:text-slate-400">{{ tr('↻ refresh') }}</button>
+        <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+          <button type="button" @click="live.during(loadDashboard)" class="row-action-btn">{{ tr('↻ refresh') }}</button>
+          <span v-if="checkedAt">{{ tr('Checked at {time} · refreshes every minute', { time: checkedAt }) }}</span>
+        </div>
+
+        <DashboardToday :today="today" :failed="todayFailed" />
+
+        <h2 v-if="dashboard" class="font-semibold text-sm">{{ tr('All time') }}</h2>
 
         <div v-if="dashboard" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
           <button type="button" @click="switchTab('members')" class="text-left border border-slate-200 dark:border-slate-800 rounded-xl p-4 hover:border-slate-300 dark:hover:border-slate-700">
@@ -561,13 +588,13 @@ onMounted(() => { url.read(); loadOrgs(); });
             <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{{ tr('{n} problem(s)', { n: fmt(dashboard.totalProblems) }) }}</div>
           </button>
 
-          <div class="border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+          <button type="button" @click="switchTab('submissions')" class="text-left border border-slate-200 dark:border-slate-800 rounded-xl p-4 hover:border-slate-300 dark:hover:border-slate-700">
             <div class="text-xs text-slate-500 dark:text-slate-400">{{ tr('Submissions') }}</div>
             <div class="text-2xl font-bold">{{ fmt(dashboard.totalSubmissions) }}</div>
             <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
               {{ tr('{n}% accepted', { n: dashboard.totalSubmissions ? Math.round(100 * dashboard.acceptedSubmissions / dashboard.totalSubmissions) : 0 }) }}
             </div>
-          </div>
+          </button>
 
           <button type="button" @click="switchTab('ai')" class="text-left border border-slate-200 dark:border-slate-800 rounded-xl p-4 hover:border-slate-300 dark:hover:border-slate-700">
             <div class="text-xs text-slate-500 dark:text-slate-400">{{ tr('AI calls today / this month') }}</div>
@@ -586,7 +613,7 @@ onMounted(() => { url.read(); loadOrgs(); });
               <button v-for="g in [['hour', 'Hourly'], ['day', 'Daily'], ['week', 'Weekly']]" :key="g[0]"
                       @click="setEngagementGranularity(g[0])" class="px-2.5 py-1"
                       :class="engagementGranularity === g[0] ? 'bg-slate-800 text-white dark:bg-slate-600' : 'text-slate-500 dark:text-slate-400'">
-                {{ g[1] }}
+                {{ tr(g[1]) }}
               </button>
             </span>
           </div>
@@ -604,7 +631,7 @@ onMounted(() => { url.read(); loadOrgs(); });
               <button v-for="g in [['day', 'Daily'], ['week', 'Weekly']]" :key="g[0]"
                       @click="setAiGranularity(g[0])" class="px-2.5 py-1"
                       :class="aiGranularity === g[0] ? 'bg-slate-800 text-white dark:bg-slate-600' : 'text-slate-500 dark:text-slate-400'">
-                {{ g[1] }}
+                {{ tr(g[1]) }}
               </button>
             </span>
           </div>
