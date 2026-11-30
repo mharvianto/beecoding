@@ -128,3 +128,12 @@ test('the Practice list and the problem editor have their own tours', async ({ p
   await page.goto('/bank/new');
   await walk(['Title', 'Statement', 'Level and limits', 'Test cases', 'Writing guide', 'Save']);   // no placement outside a board
 });
+
+test('the admin dashboard lists what needs action and the system status', async ({ page }) => {
+  await teacherWithTour(page, 'off');
+  await page.goto('/admin');
+  await expect(page.getByRole('heading', { name: 'Needs action' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'System status' })).toBeVisible();
+  await expect(page.getByText('Some checks did not answer')).toHaveCount(0);
+  await expect(page.getByText('reachable', { exact: true })).toBeVisible();
+});

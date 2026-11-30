@@ -2,7 +2,6 @@
 import { vModal } from '../lib/vModal';
 import { tr } from '../lib/i18n';
 import Icon from '../components/Icon.vue';
-import { hasData } from '../lib/hasData';
 import { ref, reactive, toRef, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '../lib/api';
@@ -12,8 +11,9 @@ import { useUndoToast } from '../stores/undoToast';
 import { useConfirmDialog } from '../stores/confirmDialog';
 import AdminUserActions from '../components/AdminUserActions.vue';
 import SortTh from '../components/SortTh.vue';
+import AdminDashboard from '../components/AdminDashboard.vue';
+import { fmt, when, actionBadgeClass, shortDate } from '../lib/adminFormat';
 import MiniLineChart from '../components/MiniLineChart.vue';
-import TopicBarChart from '../components/TopicBarChart.vue';
 import MarkdownBlock from '../components/MarkdownBlock.vue';
 import LevelBadge from '../components/LevelBadge.vue';
 import ImageUsagePanel from '../components/ImageUsagePanel.vue';
@@ -75,21 +75,11 @@ const usersPage = ref(1);
 const usersPageSize = ref(25);
 const usersTotal = ref(0);
 
-const fmt = (n) => (n ?? 0).toLocaleString();
-const when = (d) => new Date(d.endsWith('Z') ? d : d + 'Z').toLocaleString();
-const actionBadgeClass = (action) => ({
-  'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300': ['delete', 'admin-revoke', 'ai-ban', 'ai-pause', 'problem-review-reject'].includes(action),
-  'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300': ['restore', 'create', 'ai-resume', 'problem-review-approve'].includes(action),
-  'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300': ['purge', 'ai-override-clear'].includes(action),
-  'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300': ['admin-grant', 'role-change', 'ai-quota-set'].includes(action),
-});
-
 // `force` drops the cached rows of the filtered tabs so they refetch with the filters just read
 // from the URL (back/forward or a pasted link), instead of showing the previous tab state.
 function loadTabData(id, force = false) {
   if (force) { users.value = null; submissionRows.value = null; auditRows.value = null; aiRows.value = null; }
-  if (id === 'dashboard') { if (!dashboard.value) loadDashboard(); }
-  else if (id === 'ai') {
+  if (id === 'ai') {
     if (!aiRows.value) loadAi();
     if (!aiSettings.value) loadAiSettings();
     if (!aiProvider.value) loadAiProvider();
@@ -129,68 +119,6 @@ watch(() => route.params.tab, (t) => {
   const id = tabDefs.some(([k]) => k === t) ? t : 'dashboard';
   if (id !== tab.value) { tab.value = id; url.read(); loadTabData(id, true); }
 });
-
-// ---- dashboard: at-a-glance overview, the default landing tab ----
-const dashboard = ref(null);
-const topicStats = ref(null);
-const ENGAGEMENT_GRANULARITY_KEY = 'beecoding.admin.engagementGranularity';
-const AI_GRANULARITY_KEY = 'beecoding.admin.aiGranularity';
-const engagementGranularity = ref(localStorage.getItem(ENGAGEMENT_GRANULARITY_KEY) || 'week');   // 'hour' | 'day' | 'week'
-const engagementStats = ref(null);
-const aiGranularity = ref(localStorage.getItem(AI_GRANULARITY_KEY) || 'week');                    // 'day' | 'week' — AiUsage has no finer data than a day
-const aiEngagementStats = ref(null);
-
-async function loadDashboard() {
-  err.value = '';
-  try {
-    const [d, topics] = await Promise.all([
-      api.get('/api/admin-ui/dashboard'),
-      api.get('/api/admin-ui/dashboard/topics?take=8'),
-    ]);
-    dashboard.value = d;
-    topicStats.value = topics;
-    await Promise.all([loadEngagement(), loadAiEngagement()]);
-  } catch (e) { err.value = e.message; }
-}
-
-function periodsFor(granularity) {
-  return granularity === 'hour' ? 168 : granularity === 'day' ? 90 : 12;   // the server's own caps for hour/day
-}
-async function loadEngagement() {
-  err.value = '';
-  try {
-    engagementStats.value = await api.get(
-      `/api/admin-ui/dashboard/engagement?granularity=${engagementGranularity.value}&periods=${periodsFor(engagementGranularity.value)}`);
-  } catch (e) { err.value = e.message; }
-}
-function setEngagementGranularity(g) {
-  engagementGranularity.value = g;
-  try { localStorage.setItem(ENGAGEMENT_GRANULARITY_KEY, g); } catch { /* ignore */ }
-  loadEngagement();
-}
-
-async function loadAiEngagement() {
-  err.value = '';
-  try {
-    aiEngagementStats.value = await api.get(
-      `/api/admin-ui/dashboard/ai-engagement?granularity=${aiGranularity.value}&periods=${periodsFor(aiGranularity.value)}`);
-  } catch (e) { err.value = e.message; }
-}
-function setAiGranularity(g) {
-  aiGranularity.value = g;
-  try { localStorage.setItem(AI_GRANULARITY_KEY, g); } catch { /* ignore */ }
-  loadAiEngagement();
-}
-
-const shortDate = (s) => new Date(`${s}T00:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-const shortHour = (s) => new Date(s).toLocaleTimeString(undefined, { hour: 'numeric' });
-const engagementLabel = (s) => (engagementGranularity.value === 'hour' ? shortHour(s) : shortDate(s));
-
-const activeUserPoints = () => (engagementStats.value || []).map((w) => ({ label: engagementLabel(w.periodStart), value: w.activeUsers }));
-const submissionPoints = () => (engagementStats.value || []).map((w) => ({ label: engagementLabel(w.periodStart), value: w.submissions }));
-const aiCallPoints = () => (aiEngagementStats.value || []).map((w) => ({ label: shortDate(w.periodStart), value: w.calls }));
-const aiTokenPoints = () => (aiEngagementStats.value || []).map((w) => ({ label: shortDate(w.periodStart), value: w.totalTokens }));
-const topicBarItems = () => (topicStats.value || []).map((t) => ({ label: t.tag, value: t.attempts, rate: t.acceptRate }));
 
 // ---- AI settings: kill-switch, quotas, per-user overrides ----
 const aiSettings = ref(null);
@@ -1065,141 +993,7 @@ onMounted(async () => {
 
     <p v-if="err" role="alert" class="text-sm text-red-600 dark:text-red-400 mb-3">{{ err }}</p>
 
-    <!-- Dashboard: at-a-glance overview -->
-    <section v-show="tab === 'dashboard'" class="space-y-5">
-      <button @click="loadDashboard" class="text-xs text-slate-500 dark:text-slate-400">{{ tr('↻ refresh') }}</button>
-
-      <div v-if="dashboard" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-        <button type="button" @click="switchTab('users')" class="text-left border border-slate-200 dark:border-slate-800 rounded-xl p-4 hover:border-slate-300 dark:hover:border-slate-700">
-          <div class="text-xs text-slate-500 dark:text-slate-400">{{ tr('Users') }}</div>
-          <div class="text-2xl font-bold">{{ fmt(dashboard.totalUsers) }}</div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-            {{ tr('{t} teacher · {s} student · {a} admin', { t: dashboard.teacherCount, s: dashboard.studentCount, a: dashboard.adminCount }) }}
-          </div>
-        </button>
-
-        <button type="button" @click="switchTab('boards')" class="text-left border border-slate-200 dark:border-slate-800 rounded-xl p-4 hover:border-slate-300 dark:hover:border-slate-700">
-          <div class="text-xs text-slate-500 dark:text-slate-400">{{ tr('Boards') }}</div>
-          <div class="text-2xl font-bold">{{ fmt(dashboard.totalBoards) }}</div>
-        </button>
-
-        <div class="border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <div class="text-xs text-slate-500 dark:text-slate-400">{{ tr('Problems') }}</div>
-          <div class="text-2xl font-bold">{{ fmt(dashboard.totalProblems + dashboard.totalBankProblems) }}</div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-            {{ tr('{a} on boards · {b} in bank', { a: fmt(dashboard.totalProblems), b: fmt(dashboard.totalBankProblems) }) }}
-          </div>
-        </div>
-
-        <div class="border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <div class="text-xs text-slate-500 dark:text-slate-400">{{ tr('Submissions') }}</div>
-          <div class="text-2xl font-bold">{{ fmt(dashboard.totalSubmissions) }}</div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-            {{ tr('{n}% accepted', { n: dashboard.totalSubmissions ? Math.round(100 * dashboard.acceptedSubmissions / dashboard.totalSubmissions) : 0 }) }}
-          </div>
-        </div>
-
-        <button type="button" @click="switchTab('review')" class="text-left border rounded-xl p-4"
-                :class="dashboard.pendingAiReview
-                  ? 'border-amber-300 dark:border-amber-500/40 bg-amber-50/50 dark:bg-amber-500/5 hover:border-amber-400'
-                  : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'">
-          <div class="text-xs text-slate-500 dark:text-slate-400">{{ tr('Pending problem review') }}</div>
-          <div class="text-2xl font-bold">{{ fmt(dashboard.pendingAiReview) }}</div>
-        </button>
-
-        <button type="button" @click="switchTab('trash')" class="text-left border rounded-xl p-4"
-                :class="dashboard.trashCount
-                  ? 'border-rose-300 dark:border-rose-500/40 bg-rose-50/50 dark:bg-rose-500/5 hover:border-rose-400'
-                  : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'">
-          <div class="text-xs text-slate-500 dark:text-slate-400">{{ tr('In trash') }}</div>
-          <div class="text-2xl font-bold">{{ fmt(dashboard.trashCount) }}</div>
-        </button>
-
-        <button type="button" @click="switchTab('ai')" class="text-left border border-slate-200 dark:border-slate-800 rounded-xl p-4 hover:border-slate-300 dark:hover:border-slate-700">
-          <div class="text-xs text-slate-500 dark:text-slate-400">{{ tr('AI calls today / this month') }}</div>
-          <div class="text-2xl font-bold">{{ fmt(dashboard.aiToday.calls) }} / {{ fmt(dashboard.aiMonth.calls) }}</div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-            {{ tr('{a} / {b} tokens', { a: fmt(dashboard.aiToday.totalTokens), b: fmt(dashboard.aiMonth.totalTokens) }) }}
-          </div>
-        </button>
-      </div>
-      <p v-else-if="!dashboard" class="text-slate-500 dark:text-slate-400 text-sm">{{ tr('Loading…') }}</p>
-
-      <div>
-        <div class="flex items-center gap-2 mb-2">
-          <h3 class="font-semibold text-sm">{{ tr('Engagement') }}</h3>
-          <span class="ml-auto inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden text-xs">
-            <button v-for="g in [['hour', 'Hourly'], ['day', 'Daily'], ['week', 'Weekly']]" :key="g[0]"
-                    @click="setEngagementGranularity(g[0])" class="px-2.5 py-1"
-                    :class="engagementGranularity === g[0] ? 'bg-slate-800 text-white dark:bg-slate-600' : 'text-slate-500 dark:text-slate-400'">
-              {{ g[1] }}
-            </button>
-          </span>
-        </div>
-        <div v-if="hasData(engagementStats)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <MiniLineChart :title="tr('Active users / {g}', { g: tr(engagementGranularity) })" :points="activeUserPoints()" />
-          <MiniLineChart :title="tr('Submissions / {g}', { g: tr(engagementGranularity) })" :points="submissionPoints()" />
-        </div>
-        <p v-else-if="engagementStats" class="text-slate-500 dark:text-slate-400 text-sm">{{ tr('No activity in this window yet.') }}</p>
-      </div>
-
-      <div>
-        <div class="flex items-center gap-2 mb-2">
-          <h3 class="font-semibold text-sm">{{ tr('AI usage') }}</h3>
-          <span class="ml-auto inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden text-xs">
-            <button v-for="g in [['day', 'Daily'], ['week', 'Weekly']]" :key="g[0]"
-                    @click="setAiGranularity(g[0])" class="px-2.5 py-1"
-                    :class="aiGranularity === g[0] ? 'bg-slate-800 text-white dark:bg-slate-600' : 'text-slate-500 dark:text-slate-400'">
-              {{ g[1] }}
-            </button>
-          </span>
-        </div>
-        <div v-if="hasData(aiEngagementStats)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <MiniLineChart :title="tr('AI calls / {g}', { g: tr(aiGranularity) })" :points="aiCallPoints()" />
-          <MiniLineChart :title="tr('AI tokens / {g}', { g: tr(aiGranularity) })" :points="aiTokenPoints()" />
-        </div>
-        <p v-else-if="aiEngagementStats" class="text-slate-500 dark:text-slate-400 text-sm">{{ tr('No AI usage yet.') }}</p>
-      </div>
-
-      <div v-if="topicStats">
-        <h2 class="font-semibold text-sm mb-1.5">{{ tr('Top topics by attempts') }}</h2>
-        <TopicBarChart :items="topicBarItems()" />
-      </div>
-
-      <div v-if="dashboard">
-        <div class="flex items-center gap-2 mb-1.5">
-          <h2 class="font-semibold text-sm">{{ tr('Recent activity') }}</h2>
-          <button @click="switchTab('audit')" class="row-action-btn">{{ tr('view all') }}</button>
-        </div>
-        <!-- mobile: cards -->
-        <div v-if="tableView === 'card'" class="space-y-2">
-          <div v-for="r in dashboard.recentActivity" :key="r.id" class="border border-slate-200 dark:border-slate-800 rounded-xl p-3">
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <span class="text-[11px] px-1.5 py-0.5 rounded-full whitespace-nowrap" :class="actionBadgeClass(r.action)">{{ r.action }}</span>
-              <span class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">{{ when(r.createdAt) }}</span>
-            </div>
-            <div class="text-xs">{{ r.actorEmail }}</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{{ r.targetType }} · {{ r.targetLabel }}</div>
-          </div>
-          <p v-if="!dashboard.recentActivity.length" class="text-slate-500 dark:text-slate-400 text-sm">{{ tr('No activity yet.') }}</p>
-        </div>
-
-        <!-- desktop: table -->
-        <div v-if="tableView === 'table'" class="overflow-x-auto">
-          <table class="w-full text-sm">
-            <tbody class="[&_td]:py-1.5 [&_td]:pr-3">
-              <tr v-for="r in dashboard.recentActivity" :key="r.id" class="border-b border-slate-100 dark:border-slate-800/60">
-                <td class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">{{ when(r.createdAt) }}</td>
-                <td class="text-[11px]">{{ r.actorEmail }}</td>
-                <td><span class="text-[11px] px-1.5 py-0.5 rounded-full whitespace-nowrap" :class="actionBadgeClass(r.action)">{{ r.action }}</span></td>
-                <td class="text-[11px]">{{ r.targetType }} · {{ r.targetLabel }}</td>
-              </tr>
-              <tr v-if="!dashboard.recentActivity.length"><td colspan="4" class="text-slate-500 dark:text-slate-400 py-3">{{ tr('No activity yet.') }}</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+    <AdminDashboard v-if="tab === 'dashboard'" @open="switchTab" />
 
     <!-- AI usage -->
     <section v-show="tab === 'ai'" class="space-y-5">
@@ -1225,7 +1019,7 @@ onMounted(async () => {
           </label>
         </div>
         <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">
-          {{ tr('Requests per user per calendar day (UTC), across hints + problem generation combined. Takes effect on the next AI request platform-wide — no restart needed.') }}
+          {{ tr('Requests per user per calendar day (their own local day), across hints + problem generation combined. Takes effect on the next AI request platform-wide — no restart needed.') }}
         </p>
         <button @click="saveAiSettings" :disabled="aiSettingsSaving"
                 class="bg-slate-800 dark:bg-slate-700 text-white rounded-lg px-4 py-1.5 text-sm font-medium disabled:opacity-50">

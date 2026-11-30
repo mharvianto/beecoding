@@ -15,6 +15,6 @@ export default defineConfig({
     url: `http://localhost:${port}/api/auth/config`,
     timeout: 180_000,
     reuseExistingServer: !process.env.CI,
-    env: { ASPNETCORE_ENVIRONMENT: 'Development', ASPNETCORE_URLS: `http://localhost:${port}`, ConnectionStrings__Default: `Data Source=${db}`},
+    env: { ASPNETCORE_ENVIRONMENT: 'Development', ASPNETCORE_URLS: `http://localhost:${port}`, ConnectionStrings__Default: `Data Source=${db}`, Admin__Emails: 'teacher@demo.test' },
   },
 });
