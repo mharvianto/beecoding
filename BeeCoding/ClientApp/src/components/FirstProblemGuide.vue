@@ -39,6 +39,7 @@ async function copy() {
         </span>
         <div class="flex-1 min-w-0" :class="done[i] ? 'text-slate-500 dark:text-slate-400' : current === i ? 'font-semibold' : ''">
           {{ tr(t) }}
+          <span v-if="i === 3 && current === 3" class="block text-xs font-normal text-slate-600 dark:text-slate-300">{{ tr('Wait a moment after Run before pressing Submit.') }}</span>
           <div v-if="i === 0 && current === 0" class="mt-1 flex items-center gap-2 flex-wrap font-normal">
             <code class="rounded bg-slate-900 text-slate-100 px-2 py-1 text-xs">{{ EXAMPLE[language] }}</code>
             <button type="button" @click="copy" class="row-action-btn"><Icon name="copy" /> {{ copied ? tr('Copied') : tr('Copy') }}</button>

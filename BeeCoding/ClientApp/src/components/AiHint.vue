@@ -20,6 +20,7 @@ const props = defineProps({
   stderr: { type: String, default: '' },
 });
 
+const emit = defineEmits(['checked']);   // the answer to "is the tutor on" is in: the page tour waits for it
 const liveMode = computed(() => !!props.boardSlug && !props.problemId && !props.bankProblemId);
 
 const enabled = ref(false);
@@ -59,6 +60,7 @@ onMounted(async () => {
     enabled.value = r?.enabled === true;
     if (r?.defaultLang && !localStorage.getItem('beecoding.aiLang')) lang.value = r.defaultLang;
   } catch { enabled.value = false; }
+  emit('checked');
 });
 onUnmounted(() => clearInterval(elapsedTimer));
 
@@ -143,7 +145,7 @@ async function ask(extra = {}) {
 </script>
 
 <template>
-  <div v-if="enabled" class="mt-5 border border-violet-200 dark:border-violet-500/30 rounded-xl overflow-hidden">
+  <div v-if="enabled" :data-tour="bankProblemId ? 'ai-hint-practice' : problemId ? 'ai-hint' : null" class="mt-5 border border-violet-200 dark:border-violet-500/30 rounded-xl overflow-hidden">
     <button @click="open = !open" :aria-expanded="open"
             class="w-full flex items-center justify-between px-3 py-2 text-sm font-semibold bg-violet-50 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300">
       <span><Icon name="bot" /> {{ tr('AI tutor') }}{{ liveMode ? '' : ' ' + tr('— hints only') }}</span>

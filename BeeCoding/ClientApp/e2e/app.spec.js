@@ -68,6 +68,8 @@ test('a new student is offered the page tour once, each page shows its own, and 
   await page.getByLabel('Email').fill(`tour${Date.now()}@test.dev`);
   await page.getByLabel(/^Password/).first().fill('Passw0rd!x1');
   await page.getByLabel(/name/i).first().fill('Tia');
+  // no AI key in this run: pretend the tutor is on, so its step is part of the tour
+  await page.route('**/api/ai/enabled', (r) => r.fulfill({ json: { enabled: true } }));
   await page.getByRole('button', { name: /create|register|sign up/i }).click();
   await page.getByRole('button', { name: 'Start tour' }).click();
   const tour = page.locator('.driver-popover');
@@ -80,7 +82,7 @@ test('a new student is offered the page tour once, each page shows its own, and 
   await page.keyboard.press('Escape');
   await page.locator('[data-tour=board-problems]').click();
   await page.getByRole('link', { name: 'Solve' }).first().click();
-  for (const title of ['Read the problem', 'Write your code', 'Try it first', 'Submit', 'Your results', 'Classmates']) {
+  for (const title of ['Read the problem', 'Write your code', 'Try it first', 'Submit', 'Your results', 'Stuck? Ask for a hint', 'Classmates']) {
     await expect(tour.locator('.driver-popover-title')).toHaveText(title);
     await tour.locator('.driver-popover-next-btn').click();
   }
@@ -175,6 +177,7 @@ test('a new student is guided from Practice to an accepted Halo Dunia', async ({
   await page.keyboard.type('Halo Dunia");');
   await page.getByRole('button', { name: 'Run', exact: true }).click();   // waits out the cool-down: the button is disabled meanwhile
   await expect(done).toHaveCount(3);
+  await expect(guide).toContainText('Wait a moment after Run');
   await page.waitForTimeout(2000);   // Run and Submit share the judge's rate limit
   await page.getByRole('button', { name: 'Submit', exact: true }).click();
   await expect(done).toHaveCount(5, { timeout: 20_000 });

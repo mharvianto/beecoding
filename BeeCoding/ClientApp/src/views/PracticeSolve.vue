@@ -103,6 +103,7 @@ const submissions = ref([]);
 const error = ref('');
 let conn = null;
 
+const aiChecked = ref(false);   // the page tour waits for the AI tutor to know whether it shows
 const guideClosed = ref(false);
 // set by the "first problem" button on the Practice page
 const guiding = computed(() => route.query.guide === 'first' && problem.value?.title === FIRST_TITLE && !guideClosed.value);
@@ -291,7 +292,7 @@ onBeforeUnmount(async () => {
       <p class="text-[11px] text-amber-700 dark:text-amber-400 mb-2">
         <Icon name="lock" /> {{ tr('Protected problem — served as an image watermarked with your identity.') }}
       </p>
-      <div data-tour="statement">
+      <div :data-tour="aiChecked ? 'statement' : null">
       <ContentGuard :active="true" :watermark="''">
         <StatementImage :bank-slug="props.slug" />
       </ContentGuard>
@@ -305,7 +306,7 @@ onBeforeUnmount(async () => {
         </button>
       </div>
 
-      <AiHint :bank-problem-id="pid" :language="solveLang" :code="code" :stdin="stdin"
+      <AiHint @checked="aiChecked = true" :bank-problem-id="pid" :language="solveLang" :code="code" :stdin="stdin"
               :verdict="submissions[0]?.status === 'Done' ? submissions[0]?.verdict : ''"
               :compiler-output="runOut && !runOut.compileOk ? runOut.compilerOutput : (submissions[0]?.compilerOutput || '')"
               :stderr="runOut?.stderr || ''" />

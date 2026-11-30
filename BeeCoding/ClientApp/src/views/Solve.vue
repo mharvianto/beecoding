@@ -102,6 +102,7 @@ const queuedAhead = ref(null);    // judge jobs waiting ahead of the one just su
 const submissions = ref([]);
 const error = ref('');
 const myPost = ref({ postId: null, hiddenByStudent: false });
+const aiChecked = ref(false);
 const postReady = ref(false);   // the tour waits for this, so the hide-from-classmates button is on screen when it starts
 let conn = null;
 
@@ -382,7 +383,7 @@ onBeforeUnmount(async () => {
         <Icon name="lock" /> {{ tr('Protected problem — served as an image watermarked with your identity.') }}
       </p>
 
-      <div :data-tour="postReady ? 'statement' : null">
+      <div :data-tour="postReady && (aiChecked || (!isStaff && problem?.noAiHints)) ? 'statement' : null">
       <ContentGuard :active="true" :watermark="''">
         <StatementImage :problem-slug="props.problemSlug" />
       </ContentGuard>
@@ -440,7 +441,7 @@ onBeforeUnmount(async () => {
       </div>
 
       <p v-if="!isStaff && problem?.noAiHints" class="mt-4 text-sm text-slate-500 dark:text-slate-400"><Icon name="lock" /> {{ tr('AI hints are switched off for this problem.') }}</p>
-      <AiHint v-else :problem-id="pid" :language="solveLang" :code="code" :stdin="stdin"
+      <AiHint v-else @checked="aiChecked = true" :problem-id="pid" :language="solveLang" :code="code" :stdin="stdin"
               :verdict="latestMine?.status === 'Done' ? latestMine?.verdict : ''"
               :compiler-output="runOut && !runOut.compileOk ? runOut.compilerOutput : (latestMine?.compilerOutput || '')"
               :stderr="runOut?.stderr || ''" />

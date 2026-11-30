@@ -24,6 +24,8 @@ export const TOURS = {
     ['io', 'Try it first', 'Type an input in the input box (labelled stdin), press Run, and read the output beside it. Run is not graded.'],
     ['submit', 'Submit', 'Submit sends your code to be graded against all test cases.'],
     ['history', 'Your results', 'Each submission and its result appears here. Accepted means every test passed; otherwise read the message and fix your code. Your output must match exactly: only spaces at the end of a line and empty lines at the end are ignored.'],
+    ['ai-hint', 'Stuck? Ask for a hint', 'Open the AI tutor. It reads your code and error messages and gives hints, not the answer; asking again gives more detail. There is a daily limit, and your teacher can see on the board that you asked.'],
+    ['ai-hint-practice', 'Stuck? Ask for a hint', 'Open the AI tutor. It reads your code and error messages and gives hints, not the answer; asking again gives more detail. There is a daily limit.'],
     ['peers', 'Classmates', 'Unless it is exam time or the teacher has hidden it, classmates can see your code and result on the board. This button hides yours: they then only see that you tried. Teachers always see it.'],
   ],
   practice: [

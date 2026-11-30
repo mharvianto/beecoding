@@ -1735,4 +1735,8 @@ export default {
   "Not accepted yet. The output must be exactly Halo Dunia: check capital letters and spaces, then submit again.": "Belum diterima. Keluaran harus persis Halo Dunia: periksa huruf besar dan spasi, lalu kirim lagi.",
   "Start here": "Mulai di sini",
   "Never written a program? This opens a very small problem and guides you to your first Accepted.": "Belum pernah menulis program? Ini membuka soal yang sangat kecil dan memandu Anda sampai Accepted pertama.",
+  "Stuck? Ask for a hint": "Buntu? Minta petunjuk",
+  "Open the AI tutor. It reads your code and error messages and gives hints, not the answer; asking again gives more detail. There is a daily limit, and your teacher can see on the board that you asked.": "Buka tutor AI. Ia membaca kode dan pesan error Anda lalu memberi petunjuk, bukan jawaban; kalau diminta lagi, petunjuknya lebih rinci. Ada jatah harian, dan guru bisa melihat di board bahwa Anda memintanya.",
+  "Open the AI tutor. It reads your code and error messages and gives hints, not the answer; asking again gives more detail. There is a daily limit.": "Buka tutor AI. Ia membaca kode dan pesan error Anda lalu memberi petunjuk, bukan jawaban; kalau diminta lagi, petunjuknya lebih rinci. Ada jatah harian.",
+  "Wait a moment after Run before pressing Submit.": "Tunggu sebentar sesudah Jalankan sebelum menekan Kirim.",
 };
