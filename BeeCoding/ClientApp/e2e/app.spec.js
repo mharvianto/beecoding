@@ -101,3 +101,22 @@ test('a teacher gets the teacher tour on boards, a board and its problems', asyn
   await page.locator('[data-tour=board-problems]').click();
   await walk(['Add a problem', 'From the bank', 'Groups']);
 });
+
+test('the Practice list and the problem editor have their own tours', async ({ page }) => {
+  await signIn(page);
+  await page.evaluate(() => localStorage.setItem('beecoding.tour', 't-boards'));   // already said yes
+  const tour = page.locator('.driver-popover'), title = tour.locator('.driver-popover-title');
+  const walk = async (titles) => {
+    for (const t of titles) { await expect(title).toHaveText(t); await tour.locator('.driver-popover-next-btn').click(); }
+    await expect(tour).toBeHidden();
+  };
+  await page.goto('/practice');
+  await expect(title).toHaveText('Find a problem');
+  await expect(page.locator('[data-tour=pr-list]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.goto('/boards/demo-board/problems/new');
+  await walk(['Title', 'Where it goes', 'Statement', 'Level and limits', 'Test cases', 'Writing guide', 'Save']);
+  await page.evaluate(() => localStorage.setItem('beecoding.tour', 't-boards'));
+  await page.goto('/bank/new');
+  await walk(['Title', 'Statement', 'Level and limits', 'Test cases', 'Writing guide', 'Save']);   // no placement outside a board
+});

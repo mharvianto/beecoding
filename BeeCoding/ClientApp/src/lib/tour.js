@@ -1,5 +1,5 @@
 // The page tours: a few highlighted steps (driver.js, loaded on use). Students: Boards, a board, the two solve pages. Teachers
-// ('t-' ids): Boards, a board, its problem list.
+// ('t-' ids): Boards, a board, its problem list. Both: the Practice list and the problem editor.
 // The state is one synced preference: absent = not asked yet, 'off' = said no, otherwise the tours already shown ("boards,solve").
 // A step names an element by its data-tour attribute and is left out when that element is not on the screen (phone menu, folded pane).
 import { ref } from 'vue';
@@ -25,6 +25,21 @@ export const TOURS = {
     ['submit', 'Submit', 'Submit sends your code to be graded against all test cases.'],
     ['history', 'Your results', 'Each submission and its verdict appears here.'],
   ],
+  practice: [
+    ['pr-filters', 'Find a problem', 'Search by title or tag, or filter by level and status.'],
+    ['pr-pick', 'Recommended for you', 'Not sure what to do next? Start with one of these.'],
+    ['pr-topics', 'Your topics', 'How far you are in each topic. Select one to see its problems.'],
+    ['pr-list', 'Problem list', 'Pick a problem to solve it. The first full solve of each one earns XP.'],
+  ],
+  author: [
+    ['ed-title', 'Title', 'Start with a short, clear title.'],
+    ['ed-placement', 'Where it goes', 'Choose a group, or keep it as a draft so students do not see it yet.'],
+    ['ed-statement', 'Statement', 'Describe the task, the input and the output. Use Preview to check how it looks.'],
+    ['ed-limits', 'Level and limits', 'Set the languages, the level, and the time and memory limits.'],
+    ['ed-tests', 'Test cases', 'Open this tab to add inputs and expected outputs. Samples are shown to whoever solves it; the others stay hidden and are used for grading.'],
+    ['ed-guide', 'Writing guide', 'Advice and examples for writing a good problem.'],
+    ['ed-save', 'Save', 'Save when you are done.'],
+  ],
   't-boards': [
     ['create-board', 'Create a board', 'One board per class. Type a title, press Create, then open the board from the list below.'],
     ['nav-bank', 'Problem bank', 'Keep your own problems here and copy them to any board.'],
@@ -44,6 +59,8 @@ export const TOURS = {
 };
 
 export function tourFor(path, teacher = false) {
+  if (path === '/practice') return 'practice';
+  if (/^\/(bank|boards\/[^/]+\/problems)\/(new|[^/]+\/edit)$/.test(path)) return 'author';
   if (path === '/boards') return teacher ? 't-boards' : 'boards';
   if (/^\/boards\/[^/]+$/.test(path)) return teacher ? 't-board' : 'board';
   if (teacher) return /^\/boards\/[^/]+\/problems$/.test(path) ? 't-problems' : null;

@@ -8,12 +8,16 @@ test('each role has its own tours, only on its pages', () => {
   expect(tourFor('/boards/demo')).toBe('board');
   expect(tourFor('/boards/demo/problems/sum')).toBe('solve');
   expect(tourFor('/practice/sum')).toBe('solve');
-  for (const p of ['/practice', '/boards/demo/problems', '/boards/demo/problems/new', '/boards/demo/problems/sum/edit', '/account'])
+  for (const p of ['/boards/demo/problems', '/bank', '/account'])
     expect(tourFor(p)).toBeNull();
   expect(tourFor('/boards', true)).toBe('t-boards');
   expect(tourFor('/boards/demo', true)).toBe('t-board');
   expect(tourFor('/boards/demo/problems', true)).toBe('t-problems');
   for (const p of ['/boards/demo/problems/sum', '/practice/sum', '/boards/demo/stats']) expect(tourFor(p, true)).toBeNull();
+  for (const teacher of [false, true]) {
+    expect(tourFor('/practice', teacher)).toBe('practice');
+    for (const p of ['/bank/new', '/bank/sum/edit', '/boards/demo/problems/new', '/boards/demo/problems/sum/edit']) expect(tourFor(p, teacher)).toBe('author');
+  }
 });
 
 test('asked once, then each page once; a no stays a no', () => {

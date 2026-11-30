@@ -178,7 +178,7 @@ onMounted(async () => {
       @dirty="dirty = $event" @save="save" @delete="remove" @cancel="cancel" @regenerate-tests="regenerateTests"
       @add-extreme-tests="addExtremeTests">
       <template v-if="isNewOnBoard" #placement>
-        <ProblemPlacement v-model="placement" :groups="groups" class="mb-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3" />
+        <ProblemPlacement data-tour="ed-placement" v-model="placement" :groups="groups" class="mb-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3" />
       </template>
     </ProblemEditor>
     <BankShare v-if="loaded && !isBoard && auth.isTeacher && editSlug && problem?.mine" :slug="editSlug" />

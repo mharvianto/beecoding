@@ -57,6 +57,7 @@ async function loadSuggestions() {
 
 const guide = ref({ topics: [], recommended: [], source: 'heuristic', aiAvailable: false });
 const showAllTopics = ref(false);
+const guideLoaded = ref(false);   // the tour waits for this, so the recommendations are on screen when it starts
 const aiBusy = ref(false);
 const aiElapsed = ref(0);
 let aiTimer = null;
@@ -74,6 +75,7 @@ async function loadGuide(useAi = false) {
     guide.value = await api.get('/api/practice/guide' + (useAi ? '?ai=true' : ''));
   } catch { /* non-critical */ }
   finally {
+    guideLoaded.value = true;
     aiBusy.value = false;
     clearInterval(aiTimer);
     aiTimer = null;
@@ -183,7 +185,7 @@ onMounted(() => {
     </p>
 
     <!-- what to do next -->
-    <div v-if="guide.recommended.length" class="mb-5">
+    <div v-if="guide.recommended.length" data-tour="pr-pick" class="mb-5">
       <div class="flex items-center gap-2 mb-2">
         <h2 class="text-sm font-semibold text-slate-500 dark:text-slate-400">{{ tr('Recommended for you') }}</h2>
         <span v-if="guide.source === 'ai'" class="text-[11px] px-1.5 py-0.5 rounded bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300"><Icon name="sparkles" /> {{ tr('AI-picked') }}</span>
@@ -210,7 +212,7 @@ onMounted(() => {
     </div>
 
     <!-- topic progress -->
-    <div v-if="guide.topics.length" class="mb-5">
+    <div v-if="guide.topics.length" data-tour="pr-topics" class="mb-5">
       <div class="flex items-center justify-between mb-2">
         <h2 class="text-sm font-semibold text-slate-500 dark:text-slate-400">{{ tr('Your topics') }}</h2>
         <button v-if="guide.topics.length > 6" @click="showAllTopics = !showAllTopics"
@@ -231,7 +233,7 @@ onMounted(() => {
       </div>
     </div>
 
-    <div class="flex gap-2 mb-4 flex-wrap">
+    <div :data-tour="loaded && guideLoaded ? 'pr-filters' : null" class="flex gap-2 mb-4 flex-wrap">
       <input v-model="q" @keyup.enter="search" :placeholder="tr('Search title or tag…')" :aria-label="tr('Search title or tag…')"
              class="flex-1 min-w-48 border border-slate-400 dark:border-slate-500 dark:bg-slate-800 rounded-lg px-3 py-2 text-sm" />
       <select v-model="level" @change="search"
@@ -268,7 +270,7 @@ onMounted(() => {
       </span>
     </div>
 
-    <div class="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
+    <div data-tour="pr-list" class="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
       <RouterLink v-for="p in items" :key="p.id" :to="`/practice/${p.slug}`"
                   class="flex items-center gap-3 px-4 py-2.5 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/60">
         <span class="w-5 text-center">

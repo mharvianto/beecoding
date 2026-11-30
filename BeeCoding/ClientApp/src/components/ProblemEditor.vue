@@ -217,7 +217,7 @@ function pickFormula(e) {
     <div class="max-w-7xl mx-auto px-4 py-6">
       <div class="flex items-center gap-3 flex-wrap mb-4">
         <h2 class="font-bold text-lg">{{ props.problem?.id ? tr('Edit problem') : tr('New problem') }}</h2>
-        <a :href="withBase('/guide/problems')" target="_blank" rel="noopener"
+        <a data-tour="ed-guide" :href="withBase('/guide/problems')" target="_blank" rel="noopener"
            class="text-xs text-amber-700 dark:text-amber-400 hover:underline"><Icon name="book" /> {{ tr('Guide to writing problems') }}</a>
         <span v-if="props.problem?.generatedByAi"
               class="text-[11px] px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300"><Icon name="sparkles" /> {{ tr('AI-generated') }}</span>
@@ -229,7 +229,7 @@ function pickFormula(e) {
         <div class="ml-auto inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden text-sm">
           <button type="button" @click="tab = 'problem'" class="px-3 py-1"
                   :class="tab === 'problem' ? 'bg-slate-800 text-white dark:bg-slate-600' : 'text-slate-500 dark:text-slate-400'">{{ tr('Problem') }}</button>
-          <button type="button" @click="tab = 'tests'" class="px-3 py-1"
+          <button data-tour="ed-tests" type="button" @click="tab = 'tests'" class="px-3 py-1"
                   :class="tab === 'tests' ? 'bg-slate-800 text-white dark:bg-slate-600' : 'text-slate-500 dark:text-slate-400'">
             {{ tr('Test cases · {n}', { n: form.testCases.length }) }}
           </button>
@@ -238,8 +238,8 @@ function pickFormula(e) {
       <slot name="placement" />
 
       <div v-show="tab === 'problem'" class="space-y-3">
-        <input v-model="form.title" :placeholder="tr('Title')" :aria-label="tr('Title')" class="w-full border border-slate-400 dark:border-slate-500 dark:bg-slate-800 rounded-lg px-3 py-2" />
-        <div>
+        <input data-tour="ed-title" v-model="form.title" :placeholder="tr('Title')" :aria-label="tr('Title')" class="w-full border border-slate-400 dark:border-slate-500 dark:bg-slate-800 rounded-lg px-3 py-2" />
+        <div data-tour="ed-statement">
           <div class="flex items-center gap-2 text-xs mb-1">
             <span class="text-slate-500 dark:text-slate-400">{{ tr('Statement (Markdown)') }}</span>
             <label class="px-2 py-0.5 rounded border border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 cursor-pointer"
@@ -303,7 +303,7 @@ function pickFormula(e) {
             </div>
           </div>
         </div>
-        <div class="flex gap-3 flex-wrap text-sm items-center">
+        <div data-tour="ed-limits" class="flex gap-3 flex-wrap text-sm items-center">
           <span class="flex items-center gap-2">{{ tr('Allowed languages') }}
             <label class="flex items-center gap-1"><input type="checkbox" value="c" v-model="allowedLangsArr" /> C</label>
             <label class="flex items-center gap-1"><input type="checkbox" value="cpp" v-model="allowedLangsArr" /> C++</label>
@@ -418,7 +418,7 @@ function pickFormula(e) {
       <pre v-if="error" class="mt-4 text-xs text-red-600 dark:text-red-400 whitespace-pre-wrap max-h-52 overflow-auto border border-red-200 dark:border-red-500/30 rounded-lg p-3">{{ tr(error) }}</pre>
 
       <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2">
-        <button @click="save" :disabled="busy"
+        <button data-tour="ed-save" @click="save" :disabled="busy"
                 class="bg-amber-500 hover:bg-amber-400 text-slate-900 rounded-lg px-4 py-2 font-medium disabled:opacity-50">
           {{ busy ? tr('Saving…') : tr('Save') }}
         </button>
