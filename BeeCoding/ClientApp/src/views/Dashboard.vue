@@ -66,7 +66,7 @@ async function join() {
           <button class="bg-amber-500 hover:bg-amber-400 text-slate-900 rounded-lg px-4 font-medium">{{ tr('Create') }}</button>
         </form>
       </div>
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+      <div data-tour="join" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
         <h2 class="font-semibold mb-2 text-sm text-slate-600 dark:text-slate-300">{{ tr('Join a board') }}</h2>
         <form @submit.prevent="join" class="flex gap-2">
           <input v-model="joinCode" :placeholder="tr('Join code')" :aria-label="tr('Join code')" required
@@ -90,7 +90,7 @@ async function join() {
                 :class="b.role === 'Student'
                   ? 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300'
                   : 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300'">
-            {{ b.role }}
+            {{ tr(b.role) }}
           </span>
         </div>
         <div v-if="b.tags" class="flex flex-wrap gap-1 mt-1.5">
@@ -112,7 +112,7 @@ async function join() {
     <p v-if="!loaded" class="text-sm text-slate-500 dark:text-slate-400" role="status">{{ tr('Loading…') }}</p>
     <div v-else-if="!boards.length" class="border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-6 text-center">
       <p class="text-slate-500 dark:text-slate-400 text-sm">
-        {{ auth.isTeacher ? "You don't own or belong to any board yet." : "You haven't joined a board yet." }}
+        {{ auth.isTeacher ? tr('You don\'t own or belong to any board yet.') : tr('You haven\'t joined a board yet.') }}
       </p>
       <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">
         <template v-if="auth.isTeacher">

@@ -1,7 +1,9 @@
 <script setup>
 import { tr } from '../lib/i18n';
 import Icon from './Icon.vue';
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
+import { useRoute } from 'vue-router';
+import { tourFor, tourReplay } from '../lib/tour';
 import { useProblemReports } from '../stores/problemReports';
 import { useAuth } from '../stores/auth';
 import { theme, setTheme } from '../lib/theme';
@@ -13,6 +15,8 @@ import { vClickOutside } from '../lib/clickOutside';
 const emit = defineEmits(['logout']);
 const auth = useAuth();
 const open = ref(false);
+const route = useRoute();
+const hasTour = computed(() => !auth.isTeacher && !!tourFor(route.path));
 const reports = useProblemReports();
 onMounted(() => { if (auth.isTeacher) reports.refresh(); });
 
@@ -21,7 +25,7 @@ const initial = () => (auth.user?.displayName || '?').trim()[0]?.toUpperCase() |
 </script>
 
 <template>
-  <div class="relative" v-click-outside="() => (open = false)">
+  <div class="relative" data-tour="user-menu" v-click-outside="() => (open = false)">
     <button @click="open = !open" class="flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
             :title="tr('Account menu')" :aria-label="tr('Account menu')">
       <span class="w-7 h-7 rounded-full bg-amber-400 text-white text-xs font-bold grid place-items-center shrink-0 sm:hidden">{{ initial() }}</span>
@@ -48,6 +52,10 @@ const initial = () => (auth.user?.displayName || '?').trim()[0]?.toUpperCase() |
                     class="flex items-center gap-2 px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
           <Icon name="message" /> {{ tr('Feedback survey') }}
         </RouterLink>
+        <button v-if="hasTour" type="button" @click="open = false; tourReplay++"
+                class="w-full flex items-center gap-2 px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
+          <Icon name="bulb" /> {{ tr('Show page tour') }}
+        </button>
         <RouterLink v-if="auth.isTeacher" to="/reports/problems" @click="open = false"
                     class="flex items-center gap-2 px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
           <Icon name="flag" /> {{ tr('Problem reports') }}

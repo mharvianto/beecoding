@@ -211,7 +211,7 @@ async function deleteBoard() {
   try {
     await api.del(`/api/boards/${slug}`);
     router.push('/boards');
-    undoToast.show(`"${title}" deleted.`, async () => {
+    undoToast.show(tr('"{title}" deleted.', { title }), async () => {
       await api.post(`/api/boards/${slug}/restore`);
       // Undo can fire well after we've already navigated to the boards list (a different
       // component instance whose own list we have no handle on) — a full reload is the
@@ -292,7 +292,7 @@ onBeforeUnmount(async () => {
         </div>
       </div>
       <div class="text-sm text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-3 gap-y-1 whitespace-nowrap">
-        <span v-if="presence.length"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1 align-middle"></span>{{ presence.length }} online</span>
+        <span v-if="presence.length"><span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1 align-middle"></span>{{ tr('{n} online', { n: presence.length }) }}</span>
         <span v-if="isStaff" class="flex items-center gap-2">
           {{ tr('Join code:') }} <span class="font-mono font-semibold text-slate-700 dark:text-slate-200">{{ board.joinCode }}</span>
           <button @click="showQr = !showQr"
@@ -449,8 +449,9 @@ onBeforeUnmount(async () => {
 
     <!-- Student: exam-mode notice -->
     <div v-if="!isStaff && examProblems.length" class="my-4 text-sm bg-purple-50 text-purple-700 dark:bg-purple-500/10 dark:text-purple-300 rounded-lg px-3 py-2">
-      <Icon name="lock" /> Other students’ work is hidden for {{ examProblems.length === progress.problems.length ? tr('every problem') : examProblems.map((p) => p.title).join(', ') }}
-      — you can’t see other students’ progress {{ examProblems.length === progress.problems.length ? '' : 'on ' + (examProblems.length === 1 ? 'it' : tr('them')) }}.
+      <Icon name="lock" /> {{ examProblems.length === progress.problems.length
+        ? tr('Other students’ work is hidden for every problem — you can’t see other students’ progress.')
+        : tr('Other students’ work is hidden for {titles} — you can’t see other students’ progress there.', { titles: examProblems.map((p) => p.title).join(', ') }) }}
     </div>
 
     <!-- Student: live-coding session running -->
@@ -460,11 +461,11 @@ onBeforeUnmount(async () => {
     </RouterLink>
 
     <!-- Problems -->
-    <RouterLink :to="`/boards/${board.slug}/problems`"
+    <RouterLink :to="`/boards/${board.slug}/problems`" data-tour="board-problems"
                 class="my-4 flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 hover:border-amber-400 dark:hover:border-amber-500">
       <span class="text-sm font-medium"><Icon name="file" /> {{ tr('Problems ({n})', { n: problems.length }) }}
         <span v-if="pendingProposals > 0" class="ml-1 text-[11px] px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-900"
-              :title="`${pendingProposals} proposed problem(s) waiting for you`"><Icon name="bulb" /> {{ pendingProposals }}</span>
+              :title="tr('{n} proposed problem(s) waiting for you', { n: pendingProposals })"><Icon name="bulb" /> {{ pendingProposals }}</span>
       </span>
       <span class="text-slate-500 dark:text-slate-400 text-sm">{{ isStaff ? tr('View & manage') : tr('Browse & solve') }} →</span>
     </RouterLink>
@@ -480,7 +481,7 @@ onBeforeUnmount(async () => {
           {{ o.group ? (o.group.archived ? tr('Archive: {p0}', { p0: o.group.title }) : o.group.title) : o.value === 'none' ? tr('Ungrouped') : tr('All (without the archive)') }}
         </option>
       </select>
-      <div class="flex shrink-0 rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden text-xs">
+      <div data-tour="board-view" class="flex shrink-0 rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden text-xs">
         <button @click="setView('wall')" class="px-3 py-1"
                 :class="view === 'wall' ? 'bg-amber-500 text-slate-900' : 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400'">{{ tr('Wall') }}</button>
         <button @click="setView('grid')" class="px-3 py-1 border-l border-slate-300 dark:border-slate-700"

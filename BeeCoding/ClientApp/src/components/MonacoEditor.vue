@@ -371,11 +371,11 @@ onMounted(() => {
     id: 'beecoding.theme.import', label: 'Editor: Theme — Import from URL or JSON…',
     run: async () => {
       const input = window.prompt(
-        'Paste a VS Code theme\'s raw JSON URL, or paste the theme JSON itself.\n' +
-        'Fidelity is best-effort — editor colors carry over well, syntax highlighting is approximate.');
+        tr('Paste a VS Code theme\'s raw JSON URL, or paste the theme JSON itself.') + '\n' +
+        tr('Fidelity is best-effort — editor colors carry over well, syntax highlighting is approximate.'));
       if (!input) return;
       try { await importVscodeTheme(input); }
-      catch (e) { window.alert(`Couldn't import that theme: ${e.message}`); }
+      catch (e) { window.alert(tr('Couldn\'t import that theme: {error}', { error: e.message })); }
     },
   });
   if (hasCustomTheme()) {
@@ -475,10 +475,10 @@ function download() {
       <button type="button" :class="btnCls" :title="tr('Increase font size (Ctrl +)')" @click="applyFont(fontSize + 1)">A+</button>
       <button v-if="showLspBtn && serverLsp" type="button" :class="btnCls"
               :title="!lspEnabled ? tr('C/C++ IntelliSense off — click to enable')
-                : lspState === 'busy' ? 'IntelliSense is full right now — using basic completion, retrying automatically. Click to disable.'
-                : lspState === 'elsewhere' ? 'IntelliSense moved to another editor of yours — using basic completion here. Click to disable.'
-                : lspState === 'idle' ? 'IntelliSense paused while you were away — it reconnects when you type. Click to disable.'
-                : 'C/C++ IntelliSense on — click to disable'"
+                : lspState === 'busy' ? tr('IntelliSense is full right now — using basic completion, retrying automatically. Click to disable.')
+                : lspState === 'elsewhere' ? tr('IntelliSense moved to another editor of yours — using basic completion here. Click to disable.')
+                : lspState === 'idle' ? tr('IntelliSense paused while you were away — it reconnects when you type. Click to disable.')
+                : tr('C/C++ IntelliSense on — click to disable')"
               @click="toggleLsp()">
         LSP&nbsp;{{ !lspEnabled ? tr('off') : lspState === 'on' || lspState === 'connecting' ? 'on' : lspState }}
       </button>

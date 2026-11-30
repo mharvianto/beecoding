@@ -13,6 +13,7 @@ import BadgeToast from './components/BadgeToast.vue';
 import { useBadgeToast } from './stores/badgeToast';
 import NotificationBell from './components/NotificationBell.vue';
 import UserMenu from './components/UserMenu.vue';
+import TourGuide from './components/TourGuide.vue';
 import DocLangToggle from './components/DocLangToggle.vue';
 import VerifyEmailBanner from './components/VerifyEmailBanner.vue';
 import MfaOfferBanner from './components/MfaOfferBanner.vue';
@@ -169,7 +170,7 @@ onBeforeUnmount(() => {
                     text-slate-500 dark:text-slate-400 [&_a:hover]:text-slate-900 dark:[&_a:hover]:text-slate-100
                     border-t md:border-0 border-slate-200 dark:border-slate-800 pt-3 md:pt-0 mt-1 md:mt-0">
           <RouterLink to="/boards" @click="mobileNavOpen = false">{{ tr('Boards') }}</RouterLink>
-          <RouterLink to="/practice" @click="mobileNavOpen = false">{{ tr('Practice') }}</RouterLink>
+          <RouterLink to="/practice" data-tour="nav-practice" @click="mobileNavOpen = false">{{ tr('Practice') }}</RouterLink>
           <RouterLink v-if="journeyOpen || (auth.user?.isAdmin && !journeyOff)" to="/journey" @click="mobileNavOpen = false">{{ tr('Journey') }}</RouterLink>
           <RouterLink to="/playground" @click="mobileNavOpen = false">{{ tr('Playground') }}</RouterLink>
           <RouterLink to="/leaderboard" @click="mobileNavOpen = false">{{ tr('Leaderboard') }}</RouterLink>
@@ -209,6 +210,7 @@ onBeforeUnmount(() => {
         <AppFooter v-if="showFooter" class="shrink-0" />
       </div>
     </main>
+    <TourGuide v-if="auth.user" />
     <UndoToast />
     <ConfirmDialog />
     <CelebrationToast />

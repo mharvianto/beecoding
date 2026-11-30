@@ -53,3 +53,36 @@ test('a new student joins the demo board with its code', async ({ page }) => {
   await page.goto('/join/DEMO01');
   await expect(page).toHaveURL(/\/boards\/demo-board/);
 });
+
+test('a new student is offered the page tour once, each page shows its own, and the menu replays it', async ({ page }) => {
+  await page.goto('/register');
+  await page.getByLabel('Email').fill(`tour${Date.now()}@test.dev`);
+  await page.getByLabel(/^Password/).first().fill('Passw0rd!x1');
+  await page.getByLabel(/name/i).first().fill('Tia');
+  await page.getByRole('button', { name: /create|register|sign up/i }).click();
+  await page.getByRole('button', { name: 'Start tour' }).click();
+  const tour = page.locator('.driver-popover');
+  await expect(tour).toContainText('Join your class');
+  await page.keyboard.press('Escape');
+  await expect(tour).toBeHidden();
+
+  await page.goto('/join/DEMO01');
+  await expect(tour).toContainText('Open a problem');   // said yes once: no second question
+  await page.keyboard.press('Escape');
+  await page.locator('[data-tour=board-problems]').click();
+  await page.getByRole('link', { name: 'Solve' }).first().click();
+  for (const title of ['Read the problem', 'Write your code', 'Try it first', 'Submit', 'Your results']) {
+    await expect(tour.locator('.driver-popover-title')).toHaveText(title);
+    await tour.locator('.driver-popover-next-btn').click();
+  }
+  await expect(tour).toBeHidden();
+
+  await page.waitForTimeout(1500);   // the preference is pushed to the account after a short delay
+  await page.reload();
+  await expect(page.locator('[data-tour=editor]')).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(tour).toHaveCount(0);
+  await page.getByRole('button', { name: 'Account menu' }).click();
+  await page.getByRole('button', { name: 'Show page tour' }).click();
+  await expect(tour).toContainText('Read the problem');
+});

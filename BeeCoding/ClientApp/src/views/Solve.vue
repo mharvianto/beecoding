@@ -380,9 +380,11 @@ onBeforeUnmount(async () => {
         <Icon name="lock" /> {{ tr('Protected problem — served as an image watermarked with your identity.') }}
       </p>
 
+      <div data-tour="statement">
       <ContentGuard :active="true" :watermark="''">
         <StatementImage :problem-slug="props.problemSlug" />
       </ContentGuard>
+      </div>
 
       <div v-if="samples.length" class="mt-3 flex items-center gap-2 flex-wrap">
         <span class="text-xs text-slate-500 dark:text-slate-400">{{ tr('Load sample input:') }}</span>
@@ -397,7 +399,7 @@ onBeforeUnmount(async () => {
               :class="myPost.hiddenByStudent
                 ? 'bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-500/15 dark:text-purple-300 dark:border-purple-500/30'
                 : 'text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:border-slate-400'">
-        <Icon :name="myPost.hiddenByStudent ? 'lock' : 'users'" /> {{ myPost.hiddenByStudent ? "Live code & progress hidden from classmates" : "Hide live code & progress from classmates" }}
+        <Icon :name="myPost.hiddenByStudent ? 'lock' : 'users'" /> {{ myPost.hiddenByStudent ? tr('Live code & progress hidden from classmates') : tr('Hide live code & progress from classmates') }}
       </button>
 
       <!-- lecturing mode: teacher's live code, shown to students -->
@@ -441,7 +443,7 @@ onBeforeUnmount(async () => {
               :compiler-output="runOut && !runOut.compileOk ? runOut.compilerOutput : (latestMine?.compilerOutput || '')"
               :stderr="runOut?.stderr || ''" />
 
-      <h3 class="font-semibold text-sm mt-5 mb-2">{{ tr('Submissions') }}</h3>
+      <h3 data-tour="history" class="font-semibold text-sm mt-5 mb-2">{{ tr('Submissions') }}</h3>
       <SubmissionHistory :submissions="submissions" :current-code="code" show-author empty-text="No submissions yet. Run your code to test it, then Submit." @load="loadFromHistory" />
     </div>
     </template>
@@ -450,19 +452,19 @@ onBeforeUnmount(async () => {
     <!-- Right: editor + console -->
     <SplitPane direction="vertical" foldable storage-key="beecoding.split.solve-console" :initial="66" :min="110">
       <template #a>
-        <MonacoEditor v-model="code" :language="solveLang" :lsp="solveLang" :filename="props.problemSlug"
+        <MonacoEditor data-tour="editor" v-model="code" :language="solveLang" :lsp="solveLang" :filename="props.problemSlug"
                       :block-paste="!isStaff && !!problem?.blockPaste" />
       </template>
       <template #b>
-      <div class="h-full overflow-y-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 space-y-2">
+      <div data-tour="io" class="h-full overflow-y-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 space-y-2">
         <div class="flex gap-2 items-center">
           <button @click="run" :disabled="running || runCooldown > 0"
                   class="border border-slate-400 dark:border-slate-500 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg px-4 py-1.5 text-sm font-medium disabled:opacity-50">
-            {{ running ? tr('Running…') : runCooldown > 0 ? `Wait ${runCooldown}s` : tr('Run') }}
+            {{ running ? tr('Running…') : runCooldown > 0 ? tr('Wait {n}s', { n: runCooldown }) : tr('Run') }}
           </button>
-          <button @click="submit" :disabled="submitting || submitCooldown > 0 || (problem.closed && !isStaff)"
+          <button data-tour="submit" @click="submit" :disabled="submitting || submitCooldown > 0 || (problem.closed && !isStaff)"
                   class="bg-amber-500 hover:bg-amber-400 text-slate-900 rounded-lg px-4 py-1.5 text-sm font-semibold disabled:opacity-50">
-            {{ submitting ? tr('Submitting…') : submitCooldown > 0 ? `Wait ${submitCooldown}s` : tr('Submit') }}
+            {{ submitting ? tr('Submitting…') : submitCooldown > 0 ? tr('Wait {n}s', { n: submitCooldown }) : tr('Submit') }}
           </button>
           <span v-if="langs.length > 1" class="ml-3 inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden text-xs">
             <button v-for="l in langs" :key="l" @click="setLang(l)"
@@ -487,7 +489,7 @@ onBeforeUnmount(async () => {
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label for="stdin-input" class="text-xs text-slate-500 dark:text-slate-400">{{ problem.inputFileName ? `input — written to the file ${problem.inputFileName}` : tr('stdin') }}</label>
+            <label for="stdin-input" class="text-xs text-slate-500 dark:text-slate-400">{{ problem.inputFileName ? tr('input — written to the file {file}', { file: problem.inputFileName }) : tr('stdin') }}</label>
             <textarea id="stdin-input" v-model="stdin" :style="{ fontSize: editorFontSize + 'px' }"
                       class="w-full h-20 resize-y border border-slate-400 dark:border-slate-500 dark:bg-slate-800 rounded-lg px-2 py-1 font-mono"></textarea>
           </div>

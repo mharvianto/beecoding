@@ -88,6 +88,6 @@ function goTo(id) {
     </div>
 
     <SubmissionDiffView v-if="comparingPrevious" :submission-a-id="sub.previousSubmissionId" :submission-b-id="sub.id"
-                        :source="source" label-a="Previous attempt" label-b="This attempt" @close="comparingPrevious = false" />
+                        :source="source" :label-a="tr('Previous attempt')" :label-b="tr('This attempt')" @close="comparingPrevious = false" />
   </div>
 </template>

@@ -281,9 +281,11 @@ onBeforeUnmount(async () => {
       <p class="text-[11px] text-amber-700 dark:text-amber-400 mb-2">
         <Icon name="lock" /> {{ tr('Protected problem — served as an image watermarked with your identity.') }}
       </p>
+      <div data-tour="statement">
       <ContentGuard :active="true" :watermark="''">
         <StatementImage :bank-slug="props.slug" />
       </ContentGuard>
+      </div>
 
       <div v-if="problem.sampleTests?.length" class="mt-3 flex items-center gap-2 flex-wrap">
         <span class="text-xs text-slate-500 dark:text-slate-400">{{ tr('Load sample input:') }}</span>
@@ -298,7 +300,7 @@ onBeforeUnmount(async () => {
               :compiler-output="runOut && !runOut.compileOk ? runOut.compilerOutput : (submissions[0]?.compilerOutput || '')"
               :stderr="runOut?.stderr || ''" />
 
-      <h3 class="font-semibold text-sm mt-5 mb-2">{{ tr('History') }}</h3>
+      <h3 data-tour="history" class="font-semibold text-sm mt-5 mb-2">{{ tr('History') }}</h3>
       <SubmissionHistory :submissions="submissions" :current-code="code" @load="loadFromHistory" />
     </div>
     </template>
@@ -306,18 +308,18 @@ onBeforeUnmount(async () => {
     <template #b>
     <SplitPane direction="vertical" foldable storage-key="beecoding.split.solve-console" :initial="66" :min="110">
       <template #a>
-        <MonacoEditor v-model="code" :language="solveLang" :lsp="solveLang" :filename="props.slug" />
+        <MonacoEditor data-tour="editor" v-model="code" :language="solveLang" :lsp="solveLang" :filename="props.slug" />
       </template>
       <template #b>
-      <div class="h-full overflow-y-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 space-y-2">
+      <div data-tour="io" class="h-full overflow-y-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 space-y-2">
         <div class="flex gap-2 items-center">
           <button @click="run" :disabled="running || runCooldown > 0"
                   class="bg-slate-800 dark:bg-slate-700 text-white rounded-lg px-4 py-1.5 text-sm font-medium disabled:opacity-50">
-            {{ running ? tr('Running…') : runCooldown > 0 ? `Wait ${runCooldown}s` : tr('Run') }}
+            {{ running ? tr('Running…') : runCooldown > 0 ? tr('Wait {n}s', { n: runCooldown }) : tr('Run') }}
           </button>
-          <button @click="submit" :disabled="submitting || submitCooldown > 0"
+          <button data-tour="submit" @click="submit" :disabled="submitting || submitCooldown > 0"
                   class="bg-amber-500 text-slate-900 rounded-lg px-4 py-1.5 text-sm font-medium disabled:opacity-50">
-            {{ submitting ? tr('Submitting…') : submitCooldown > 0 ? `Wait ${submitCooldown}s` : tr('Submit') }}
+            {{ submitting ? tr('Submitting…') : submitCooldown > 0 ? tr('Wait {n}s', { n: submitCooldown }) : tr('Submit') }}
           </button>
           <span v-if="langs.length > 1" class="ml-auto inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden text-xs">
             <button v-for="l in langs" :key="l" @click="setLang(l)"
@@ -340,7 +342,7 @@ onBeforeUnmount(async () => {
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="text-xs text-slate-500 dark:text-slate-400">{{ problem.inputFileName ? `input — written to the file ${problem.inputFileName}` : tr('stdin') }}</label>
+            <label class="text-xs text-slate-500 dark:text-slate-400">{{ problem.inputFileName ? tr('input — written to the file {file}', { file: problem.inputFileName }) : tr('stdin') }}</label>
             <textarea :aria-label="tr('Input (stdin)')" v-model="stdin" :style="{ fontSize: editorFontSize + 'px' }"
                       class="w-full h-20 resize-y border border-slate-400 dark:border-slate-500 dark:bg-slate-800 rounded-lg px-2 py-1 font-mono"></textarea>
           </div>
