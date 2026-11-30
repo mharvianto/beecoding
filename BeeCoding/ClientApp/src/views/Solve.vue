@@ -102,6 +102,7 @@ const queuedAhead = ref(null);    // judge jobs waiting ahead of the one just su
 const submissions = ref([]);
 const error = ref('');
 const myPost = ref({ postId: null, hiddenByStudent: false });
+const postReady = ref(false);   // the tour waits for this, so the hide-from-classmates button is on screen when it starts
 let conn = null;
 
 const mine = computed(() => submissions.value.filter((s) => s.mine));
@@ -279,6 +280,7 @@ onMounted(async () => {
   if (isStudent()) {
     try { myPost.value = await api.post(`/api/problems/${pid.value}/post`); } catch { /* ignore */ }
   }
+  postReady.value = true;
 
   conn = createBoardConnection();
   conn.on('submissionResult', (dto) => {
@@ -380,7 +382,7 @@ onBeforeUnmount(async () => {
         <Icon name="lock" /> {{ tr('Protected problem — served as an image watermarked with your identity.') }}
       </p>
 
-      <div data-tour="statement">
+      <div :data-tour="postReady ? 'statement' : null">
       <ContentGuard :active="true" :watermark="''">
         <StatementImage :problem-slug="props.problemSlug" />
       </ContentGuard>
@@ -394,7 +396,7 @@ onBeforeUnmount(async () => {
         </button>
       </div>
 
-      <button v-if="isStudent() && myPost.postId" @click="toggleHiddenFromPeers"
+      <button v-if="isStudent() && myPost.postId" data-tour="peers" @click="toggleHiddenFromPeers"
               class="mt-4 w-full text-sm px-3 py-2 rounded-lg border flex items-center justify-center gap-2"
               :class="myPost.hiddenByStudent
                 ? 'bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-500/15 dark:text-purple-300 dark:border-purple-500/30'

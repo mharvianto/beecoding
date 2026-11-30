@@ -53,12 +53,14 @@ async function updateFromBank(p) {
   } catch (e) { error.value = e.message; }
 }
 
+const listed = ref(false);   // the tour waits for the rows: one of its steps points at a row's Hide button
 async function loadAll() {
   board.value = await api.get(`/api/boards/${props.slug}`);
   [problems.value, groups.value] = await Promise.all([
     api.get(`/api/boards/${props.slug}/problems`),
     api.get(`/api/boards/${props.slug}/groups`),
   ]);
+  listed.value = true;
 
   if (isStaff.value) {
     const [progress, problemStats] = await Promise.all([
@@ -318,7 +320,7 @@ async function reorderGroupTo(id, target, pos) {
                 class="px-3 py-1.5 rounded-lg text-sm font-medium border bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700">
           <Icon name="book" /> {{ tr('From bank') }}
         </button>
-        <button data-tour="add-problem" @click="router.push(`/boards/${slug}/problems/new`)" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-amber-500 text-slate-900">
+        <button :data-tour="listed ? 'add-problem' : null" @click="router.push(`/boards/${slug}/problems/new`)" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-amber-500 text-slate-900">
           {{ tr('+ Add problem') }}
         </button>
       </div>
@@ -486,7 +488,7 @@ async function reorderGroupTo(id, target, pos) {
                   :title="tr('The bank problem this was copied from has changed since')" :aria-label="tr('Update from bank')">
                 <span><Icon name="refresh" /></span><span class="max-sm:hidden">{{ tr('Update from bank') }}</span>
               </button>
-          <button v-if="isStaff" @click="toggleHidden(p)" :title="p.hidden ? 'Unhide from students' : 'Hide from students'" class="row-action-btn" :aria-label="p.hidden ? tr('Unhide') : tr('Hide')">
+          <button v-if="isStaff" data-tour="publish" @click="toggleHidden(p)" :title="p.hidden ? 'Unhide from students' : 'Hide from students'" class="row-action-btn" :aria-label="p.hidden ? tr('Unhide') : tr('Hide')">
                 <span><Icon :name="p.hidden ? 'eyeoff' : 'eye'" /></span><span class="max-sm:hidden">{{ p.hidden ? tr('Unhide') : tr('Hide') }}</span>
               </button>
               <button v-if="isStaff" @click="router.push({ path: `/boards/${slug}/plagiarism`, query: { problem: p.slug } })" class="row-action-btn"

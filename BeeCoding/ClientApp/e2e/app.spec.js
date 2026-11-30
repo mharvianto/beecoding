@@ -80,7 +80,7 @@ test('a new student is offered the page tour once, each page shows its own, and 
   await page.keyboard.press('Escape');
   await page.locator('[data-tour=board-problems]').click();
   await page.getByRole('link', { name: 'Solve' }).first().click();
-  for (const title of ['Read the problem', 'Write your code', 'Try it first', 'Submit', 'Your results']) {
+  for (const title of ['Read the problem', 'Write your code', 'Try it first', 'Submit', 'Your results', 'Classmates']) {
     await expect(tour.locator('.driver-popover-title')).toHaveText(title);
     await tour.locator('.driver-popover-next-btn').click();
   }
@@ -108,7 +108,7 @@ test('a teacher gets the teacher tour on boards, a board and its problems', asyn
   await page.goto('/boards/demo-board');
   await walk(['Share the join code', 'Problems', 'Follow the class', 'Board settings']);
   await page.locator('[data-tour=board-problems]').click();
-  await walk(['Add a problem', 'From the bank', 'Groups']);
+  await walk(['Add a problem', 'Show it to students', 'From the bank', 'Groups']);
 });
 
 test('the Practice list and the problem editor have their own tours', async ({ page }) => {

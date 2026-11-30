@@ -19,11 +19,12 @@ export const TOURS = {
     ['board-view', 'Class progress', 'See how the board is going, as a wall of cards or as a grid.'],
   ],
   solve: [
-    ['statement', 'Read the problem', 'The statement and the sample inputs are here.'],
+    ['statement', 'Read the problem', 'Read the task here. If there are Sample buttons below it, one press puts that example into the input box.'],
     ['editor', 'Write your code', 'Your code is saved on this device while you type.'],
-    ['io', 'Try it first', 'Put an input in the stdin box, press Run, and read the output beside it. Run is not graded.'],
+    ['io', 'Try it first', 'Type an input in the input box (labelled stdin), press Run, and read the output beside it. Run is not graded.'],
     ['submit', 'Submit', 'Submit sends your code to be graded against all test cases.'],
-    ['history', 'Your results', 'Each submission and its verdict appears here.'],
+    ['history', 'Your results', 'Each submission and its result appears here. Accepted means every test passed; otherwise read the message and fix your code. Your output must match exactly: only spaces at the end of a line and empty lines at the end are ignored.'],
+    ['peers', 'Classmates', 'Unless it is exam time or the teacher has hidden it, classmates can see your code and result on the board. This button hides yours: they then only see that you tried. Teachers always see it.'],
   ],
   practice: [
     ['pr-filters', 'Find a problem', 'Search by title or tag, or filter by level and status.'],
@@ -53,6 +54,7 @@ export const TOURS = {
   ],
   't-problems': [
     ['add-problem', 'Add a problem', 'Write a new one. Without a group it starts as a draft, which students cannot see until you show it.'],
+    ['publish', 'Show it to students', 'A draft is hidden from students. This button shows a problem to them, or hides it again. A problem in a draft group stays hidden until the group is shown too.'],
     ['from-bank', 'From the bank', 'Copy a problem from your bank or the public bank.'],
     ['add-group', 'Groups', 'Put problems into a session, with its own schedule and exam settings.'],
   ],
