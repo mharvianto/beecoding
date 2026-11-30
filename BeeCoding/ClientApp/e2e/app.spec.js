@@ -144,3 +144,39 @@ test('the admin dashboard lists what needs action and the system status', async 
     await page.goto('/admin');
   }
 });
+
+test('a new student is guided from Practice to an accepted Halo Dunia', async ({ page }) => {
+  await page.goto('/register');
+  await page.getByLabel('Email').fill(`first${Date.now()}@test.dev`);
+  await page.getByLabel(/^Password/).first().fill('Passw0rd!x1');
+  await page.getByLabel(/name/i).first().fill('Nia');
+  await page.getByRole('button', { name: /create|register|sign up/i }).click();
+  await expect(page).toHaveURL(/\/boards/);
+  await page.goto('/practice');
+  await page.getByRole('link', { name: 'Solve your first problem' }).click();
+  const guide = page.getByRole('region', { name: 'Your first program' }), done = guide.locator('li[data-done=true]');
+  await expect(guide).toBeVisible();
+  await expect(done).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Start tour' })).toHaveCount(0);   // no overlay tour on top of the guide
+
+  await page.locator('.monaco-editor .view-line', { hasText: 'return 0' }).click();
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Home');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('End');
+  await page.keyboard.type('printf("halo");');
+  await expect(done).toHaveCount(1);
+  await page.getByRole('button', { name: 'Run', exact: true }).click();
+  await expect(guide.getByRole('status')).toContainText('output is different');
+
+  await page.locator('.monaco-editor .view-line', { hasText: 'printf' }).click();   // Run took the focus
+  await page.keyboard.press('End');
+  for (let i = 0; i < 'halo");'.length; i++) await page.keyboard.press('Backspace');
+  await page.keyboard.type('Halo Dunia");');
+  await page.getByRole('button', { name: 'Run', exact: true }).click();   // waits out the cool-down: the button is disabled meanwhile
+  await expect(done).toHaveCount(3);
+  await page.waitForTimeout(2000);   // Run and Submit share the judge's rate limit
+  await page.getByRole('button', { name: 'Submit', exact: true }).click();
+  await expect(done).toHaveCount(5, { timeout: 20_000 });
+  await expect(guide.getByRole('link', { name: 'Pick your next problem' })).toBeVisible();
+});

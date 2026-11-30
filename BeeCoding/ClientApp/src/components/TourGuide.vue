@@ -8,7 +8,8 @@ import { TOURS, tourFor, tourState, tourReplay, markTourSeen, declineTours, visi
 // Offers the tour once (a small card, nothing is blocked); after a yes, each other page with a tour shows its own the first time.
 const auth = useAuth();
 const route = useRoute();
-const id = computed(() => (auth.user && !auth.mustSetupMfa && !auth.mustVerify ? tourFor(route.path, auth.isTeacher) : null));
+// not on top of the guided first problem, which has its own card
+const id = computed(() => (auth.user && !auth.mustSetupMfa && !auth.mustVerify && route.query.guide !== 'first' ? tourFor(route.path, auth.isTeacher) : null));
 const offer = ref(false);
 let running = null;
 let timer = null;

@@ -1,4 +1,5 @@
 <script setup>
+import { useRoute } from 'vue-router';
 import { useConfirmDialog } from '../stores/confirmDialog';
 import { tr } from '../lib/i18n';
 import RunOutput from '../components/RunOutput.vue';
@@ -14,6 +15,8 @@ import VerdictBadge from '../components/VerdictBadge.vue';
 import LevelBadge from '../components/LevelBadge.vue';
 import ProblemFeedback from '../components/ProblemFeedback.vue';
 import NextProblems from '../components/NextProblems.vue';
+import FirstProblemGuide from '../components/FirstProblemGuide.vue';
+import { FIRST_TITLE } from '../lib/firstProblem';
 import EasierProblems from '../components/EasierProblems.vue';
 import ContentGuard from '../components/ContentGuard.vue';
 import StatementImage from '../components/StatementImage.vue';
@@ -29,6 +32,7 @@ import { localDayKey } from '../lib/localDay';
 import { editorFontSize } from '../lib/editorFont';
 
 const props = defineProps({ slug: { type: String, required: true } });
+const route = useRoute();
 const linkCopied = ref(false);
 async function copyLink() {
   try { await navigator.clipboard.writeText(location.origin + location.pathname); linkCopied.value = true; setTimeout(() => { linkCopied.value = false; }, 1500); }
@@ -98,6 +102,10 @@ const queuedAhead = ref(null);    // judge jobs waiting ahead of the one just su
 const submissions = ref([]);
 const error = ref('');
 let conn = null;
+
+const guideClosed = ref(false);
+// set by the "first problem" button on the Practice page
+const guiding = computed(() => route.query.guide === 'first' && problem.value?.title === FIRST_TITLE && !guideClosed.value);
 
 async function load() {
   problem.value = await api.get(`/api/practice/${props.slug}`);
@@ -239,7 +247,7 @@ onBeforeUnmount(async () => {
 
 <template>
   <div v-if="problem" class="h-full">
-   <SplitPane direction="horizontal" storage-key="beecoding.split.solve-main" :initial="42" :initial-stacked="34" :min="260">
+   <SplitPane direction="horizontal" :storage-key="guiding ? 'beecoding.split.solve-first' : 'beecoding.split.solve-main'" :initial="42" :initial-stacked="guiding ? 62 : 34" :min="260">
     <template #a>
     <div class="h-full overflow-y-auto p-5 border-r border-slate-200 dark:border-slate-800">
       <RouterLink to="/practice" class="text-sm text-slate-500 dark:text-slate-400">← {{ tr('back to Practice') }}</RouterLink>
@@ -267,6 +275,8 @@ onBeforeUnmount(async () => {
       <p v-if="problem.inputFileName" class="mb-3 text-xs bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 rounded-lg px-3 py-2">
         <Icon name="file" /> {{ tr('This problem reads input from a file named') }} <span class="font-mono">{{ problem.inputFileName }}</span> {{ tr('in the current directory — not from stdin.') }}
       </p>
+
+      <FirstProblemGuide v-if="guiding" :language="solveLang" :code="code" :run-out="runOut" :submissions="submissions" @close="guideClosed = true" />
 
       <NextProblems :slug="props.slug" :solved="!!problem.solved" />
       <EasierProblems :slug="props.slug" :solved="!!problem.solved" :attempts="submissions.length" />

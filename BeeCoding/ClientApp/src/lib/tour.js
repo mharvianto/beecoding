@@ -28,6 +28,7 @@ export const TOURS = {
   ],
   practice: [
     ['pr-filters', 'Find a problem', 'Search by title or tag, or filter by level and status.'],
+    ['pr-first', 'Start here', 'Never written a program? This opens a very small problem and guides you to your first Accepted.'],
     ['pr-pick', 'Recommended for you', 'Not sure what to do next? Start with one of these.'],
     ['pr-topics', 'Your topics', 'How far you are in each topic. Select one to see its problems.'],
     ['pr-list', 'Problem list', 'Pick a problem to solve it. The first full solve of each one earns XP.'],

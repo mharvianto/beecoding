@@ -1,4 +1,6 @@
 <script setup>
+import { FIRST_TITLE } from '../lib/firstProblem';
+import { useAuth } from '../stores/auth';
 import { tr } from '../lib/i18n';
 import Icon from '../components/Icon.vue';
 import { ref, computed, onMounted, watch } from 'vue';
@@ -12,6 +14,7 @@ import VerdictBadge from '../components/VerdictBadge.vue';
 const route = useRoute();
 const router = useRouter();
 const progress = useProgress();
+const auth = useAuth();
 const items = ref([]);
 const loaded = ref(false);   // "No problems." must not flash before the first answer
 // Search text, level, status, sort and page all live in the URL query so a search is
@@ -153,6 +156,18 @@ watch(() => route.query, (query) => {
   load();
 });
 
+// A student who has never solved anything (no XP, boards included) is offered the guided "Halo Dunia".
+const first = ref(null);
+const firstChecked = ref(false);
+async function loadFirst() {
+  try {
+    await progress.refresh();
+    if (auth.user?.role !== 'Student' || !progress.ready || progress.xp > 0) return;
+    const res = await api.get(`/api/practice?q=${encodeURIComponent(FIRST_TITLE)}&pageSize=20`);
+    first.value = (res.items || []).find((p) => p.title === FIRST_TITLE && !p.solved) || null;
+  } catch { /* the offer is optional */ }
+  finally { firstChecked.value = true; }
+}
 onMounted(() => {
   // A bare /practice open (no query at all) restores the last filters/sort/page used —
   // a shared/bookmarked link with its own query always wins and is left untouched.
@@ -167,7 +182,7 @@ onMounted(() => {
       syncUrl();
     }
   }
-  load(); loadGuide(); progress.refresh();
+  load(); loadGuide(); loadFirst();
 });
 </script>
 
@@ -183,6 +198,13 @@ onMounted(() => {
     <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">
       {{ tr('Solve anything from the public problem bank, independent of any class board. Your first full solve of a problem earns XP (Easy 10 · Medium 20 · Hard 40).') }}
     </p>
+
+    <div v-if="first" data-tour="pr-first" class="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 p-4">
+      <p class="flex-1 min-w-48 text-sm"><span class="block font-semibold">{{ tr('New to programming?') }}</span>{{ tr('Write your first program with step-by-step help.') }}</p>
+      <RouterLink :to="{ path: `/practice/${first.slug}`, query: { guide: 'first' } }" class="bg-amber-500 hover:bg-amber-400 text-slate-900 rounded-lg px-4 py-2 text-sm font-semibold">
+        {{ tr('Solve your first problem') }}
+      </RouterLink>
+    </div>
 
     <!-- what to do next -->
     <div v-if="guide.recommended.length" data-tour="pr-pick" class="mb-5">
@@ -233,7 +255,7 @@ onMounted(() => {
       </div>
     </div>
 
-    <div :data-tour="loaded && guideLoaded ? 'pr-filters' : null" class="flex gap-2 mb-4 flex-wrap">
+    <div :data-tour="loaded && guideLoaded && firstChecked ? 'pr-filters' : null" class="flex gap-2 mb-4 flex-wrap">
       <input v-model="q" @keyup.enter="search" :placeholder="tr('Search title or tag…')" :aria-label="tr('Search title or tag…')"
              class="flex-1 min-w-48 border border-slate-400 dark:border-slate-500 dark:bg-slate-800 rounded-lg px-3 py-2 text-sm" />
       <select v-model="level" @change="search"
