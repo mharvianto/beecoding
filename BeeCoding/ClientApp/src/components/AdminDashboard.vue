@@ -221,21 +221,21 @@ onBeforeUnmount(() => { clearInterval(timer); document.removeEventListener('visi
         <div class="text-2xl font-bold">{{ fmt(dashboard.totalBoards) }}</div>
       </button>
 
-      <div class="border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+      <button type="button" @click="emit('open', 'problems')" class="text-left border border-slate-200 dark:border-slate-800 rounded-xl p-4 hover:border-slate-300 dark:hover:border-slate-700">
         <div class="text-xs text-slate-500 dark:text-slate-400">{{ tr('Problems') }}</div>
         <div class="text-2xl font-bold">{{ fmt(dashboard.totalProblems + dashboard.totalBankProblems) }}</div>
         <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
           {{ tr('{a} on boards · {b} in bank', { a: fmt(dashboard.totalProblems), b: fmt(dashboard.totalBankProblems) }) }}
         </div>
-      </div>
+      </button>
 
-      <div class="border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+      <button type="button" @click="emit('open', 'submissions')" class="text-left border border-slate-200 dark:border-slate-800 rounded-xl p-4 hover:border-slate-300 dark:hover:border-slate-700">
         <div class="text-xs text-slate-500 dark:text-slate-400">{{ tr('Submissions') }}</div>
         <div class="text-2xl font-bold">{{ fmt(dashboard.totalSubmissions) }}</div>
         <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
           {{ tr('{n}% accepted', { n: dashboard.totalSubmissions ? Math.round(100 * dashboard.acceptedSubmissions / dashboard.totalSubmissions) : 0 }) }}
         </div>
-      </div>
+      </button>
 
       <button type="button" @click="emit('open', 'review')" class="text-left border border-slate-200 dark:border-slate-800 rounded-xl p-4 hover:border-slate-300 dark:hover:border-slate-700">
         <div class="text-xs text-slate-500 dark:text-slate-400">{{ tr('Pending problem review') }}</div>

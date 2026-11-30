@@ -138,4 +138,9 @@ test('the admin dashboard lists what needs action and the system status', async 
   await expect(page.getByText('reachable', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Busiest boards today' })).toBeVisible();
   await expect(page.getByText('could not be loaded')).toHaveCount(0);
+  for (const [card, tab] of [[/^Problems/, 'problems'], [/^Submissions/, 'submissions']]) {
+    await page.getByRole('button', { name: card }).filter({ hasText: /on boards|accepted/ }).click();
+    await expect(page).toHaveURL(new RegExp(`/admin/${tab}`));
+    await page.goto('/admin');
+  }
 });
