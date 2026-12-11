@@ -101,4 +101,22 @@ public class RedisJudgeQueueTests
         asker.Cancel();
         try { await run; } catch (OperationCanceledException) { }
     }
+
+    [Fact]
+    public async Task Consumers_that_are_already_waiting_carry_on_after_redis_lost_the_stream_and_its_group()
+    {
+        if (Redis is null) return;
+        var node = Nodes(out var prefix);
+        var results = FirstAsync(node().ReadResultsAsync(CancellationToken.None), TimeSpan.FromSeconds(10));
+        var jobs = FirstAsync(node().ReadJobsAsync(CancellationToken.None), TimeSpan.FromSeconds(10));
+        await Task.Delay(300);                                                              // both groups exist and both are polling
+
+        await Mux.Value.GetDatabase().KeyDeleteAsync([prefix + "grade-results-s", prefix + "jobs-s"]);   // a Redis restart without persistence
+        await Task.Delay(300);
+        await node().ReportGradeResultAsync(Result(9));
+        await node().EnqueueGradeAsync(Job(9));
+
+        Assert.Equal(9, (await results)?.SubmissionId);
+        Assert.Equal(9, ((GradeJob?)await jobs)?.SubmissionId);
+    }
 }

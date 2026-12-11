@@ -109,7 +109,14 @@ public sealed class RedisJudgeQueue : IJudgeQueue, IJudgeJobSource, IGradeResult
         {
             (StreamEntry Entry, bool Reclaimed)? next;
             try { next = await NextAsync(_jobsKey, JobsGroup); }
-            catch (Exception ex) { _log.LogWarning(ex, "judge queue read failed"); await Delay(ct); continue; }
+            catch (Exception ex)
+            {
+                _log.LogWarning(ex, "judge queue read failed");
+                await Delay(ct);
+                // Redis came back without the stream or its group (restart without persistence, flush): make them again, or nothing is ever read.
+                if (ex is RedisServerException && ex.Message.StartsWith("NOGROUP")) await EnsureGroupAsync(_jobsKey, JobsGroup, ct);
+                continue;
+            }
             if (next is null) { await Delay(ct); continue; }
             var (e, reclaimed) = next.Value;
 
@@ -150,7 +157,14 @@ public sealed class RedisJudgeQueue : IJudgeQueue, IJudgeJobSource, IGradeResult
         {
             (StreamEntry Entry, bool Reclaimed)? next;
             try { next = await NextAsync(_gradeResultsKey, ResultsGroup); }
-            catch (Exception ex) { _log.LogWarning(ex, "grade result read failed"); await Delay(ct); continue; }
+            catch (Exception ex)
+            {
+                _log.LogWarning(ex, "grade result read failed");
+                await Delay(ct);
+                // Redis came back without the stream or its group (restart without persistence, flush): make them again, or nothing is ever read.
+                if (ex is RedisServerException && ex.Message.StartsWith("NOGROUP")) await EnsureGroupAsync(_gradeResultsKey, ResultsGroup, ct);
+                continue;
+            }
             if (next is null) { await Delay(ct); continue; }
             var e = next.Value.Entry;
 
