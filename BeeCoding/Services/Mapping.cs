@@ -49,7 +49,8 @@ public static class Mapping
         p.TestCases.Where(t => t.IsSample).OrderBy(t => t.Position).ThenBy(t => t.Id).Select(t => new TestCaseDto(t.Id, t.Stdin, "", true, t.Points, t.Position)).ToList(), p.BannedHeaders, p.BannedSymbols, p.InputFileName,
         p.GroupId,
         p.Group?.ExamMode ?? board?.ExamMode ?? false, closed,
-        p.Group?.BlockPaste ?? board?.BlockPaste ?? false, p.Group?.NoAiHints ?? board?.NoAiHints ?? false);
+        p.Group?.BlockPaste ?? board?.BlockPaste ?? false, p.Group?.NoAiHints ?? board?.NoAiHints ?? false,
+        !closed && p.Group is { Archived: false, ClosesAt: { } c } ? DateTime.SpecifyKind(c, DateTimeKind.Utc) : null, DateTime.UtcNow);
 
     public static TestCaseDto ToDto(BankTestCase t) =>
         new(t.Id, t.Stdin, t.ExpectedStdout, t.IsSample, t.Points, t.Position);

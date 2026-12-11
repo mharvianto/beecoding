@@ -126,7 +126,8 @@ public record StudentProblemDto(
     int? GroupId = null,
     bool ExamMode = false,      // effective exam mode for this problem (its group's, or the board's if ungrouped)
     bool Closed = false,        // its group's close time has passed: readable, but submissions are refused
-    bool BlockPaste = false, bool NoAiHints = false);   // effective, like ExamMode
+    bool BlockPaste = false, bool NoAiHints = false,   // effective, like ExamMode
+    DateTime? ClosesAt = null, DateTime? ServerNow = null);   // the group's close time while it is still ahead, and the server clock to count down against
 
 // ---- Problem groups (one-level folders/sessions on a board) ----
 /// <summary>State is "Upcoming" (before OpensAt), "Closed" (after ClosesAt) or "Open".</summary>

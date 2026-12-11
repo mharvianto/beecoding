@@ -1745,4 +1745,7 @@ export default {
   "{n} different addresses": "{n} alamat berbeda",
   "same address as {n} other student(s)": "alamat sama dengan {n} siswa lain",
   "check address": "periksa alamat",
+  "Closes in": "Tutup dalam",
+  "Less than 10 minutes left in this session.": "Sisa waktu sesi ini kurang dari 10 menit.",
+  "Less than 1 minute left in this session.": "Sisa waktu sesi ini kurang dari 1 menit.",
 };

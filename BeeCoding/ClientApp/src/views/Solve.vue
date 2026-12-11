@@ -17,6 +17,7 @@ import LevelBadge from '../components/LevelBadge.vue';
 import ProblemFeedback from '../components/ProblemFeedback.vue';
 import ContentGuard from '../components/ContentGuard.vue';
 import StatementImage from '../components/StatementImage.vue';
+import ExamCountdown from '../components/ExamCountdown.vue';
 import AiHint from '../components/AiHint.vue';
 import SubmissionHistory from '../components/SubmissionHistory.vue';
 import SplitPane from '../components/SplitPane.vue';
@@ -366,6 +367,8 @@ onBeforeUnmount(async () => {
         <span v-if="problem.bannedSymbols" class="block"><Icon name="ban" /> {{ tr('Banned functions:') }} <span class="font-mono">{{ problem.bannedSymbols }}</span>.</span>
         <span class="block">{{ tr('Implement it yourself — a violation fails as a Compile Error, on Run and Submit.') }}</span>
       </p>
+      <ExamCountdown v-if="problem.closesAt && !problem.closed && !isStaff" :closes-at="problem.closesAt" :server-now="problem.serverNow"
+                     @closed="problem = { ...problem, closed: true }" />
       <p v-if="problem.closed && !isStaff" class="mb-3 text-xs bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 rounded-lg px-3 py-2">
         <Icon name="lock" /> {{ tr('This session is closed — you can still read and run code, but new submissions are no longer accepted.') }}
       </p>
