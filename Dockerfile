@@ -17,19 +17,22 @@ RUN dotnet publish BeeCoding.Judge/BeeCoding.Judge.csproj -c Release --os linux 
 RUN dotnet publish BeeCoding.Lsp/BeeCoding.Lsp.csproj -c Release --os linux -a ${TARGETARCH:-amd64} --self-contained false -o /app-lsp
 
 # --- judge only: pulls jobs from Redis, compiles + runs untrusted code, sends the verdict back. No database, no keys. ---
-FROM mcr.microsoft.com/dotnet/runtime:10.0 AS judge
-RUN apt-get update && apt-get install -y --no-install-recommends gcc g++ bubblewrap util-linux \
-    && rm -rf /var/lib/apt/lists/*
+# GCC 14 by name, as on the production server: noble's default (13) only warns where 14 rejects a C program, so verdicts would differ.
+FROM mcr.microsoft.com/dotnet/runtime:10.0-noble AS judge
+RUN apt-get update && apt-get install -y --no-install-recommends gcc-14 g++-14 bubblewrap util-linux \
+    && rm -rf /var/lib/apt/lists/* \
+    && ln -s gcc-14 /usr/bin/gcc && ln -s g++-14 /usr/bin/g++
 WORKDIR /app
 COPY --from=build /app-judge .
 USER app
 ENTRYPOINT ["dotnet", "BeeCoding.Judge.dll"]
 
 # --- clangd node only: IntelliSense for the web app, which signs the student in and relays the editor here. No database, no keys. ---
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS lsp
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS lsp
 # g++ brings the standard headers clangd reads; bubblewrap jails it (Lsp:Sandbox); util-linux gives prlimit
-RUN apt-get update && apt-get install -y --no-install-recommends clangd g++ bubblewrap util-linux \
-    && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends clangd-19 g++-14 bubblewrap util-linux \
+    && rm -rf /var/lib/apt/lists/* \
+    && ln -s clangd-19 /usr/bin/clangd && ln -s g++-14 /usr/bin/g++
 WORKDIR /app
 COPY --from=build /app-lsp .
 USER app
@@ -50,10 +53,11 @@ EXPOSE 8080
 ENTRYPOINT ["dotnet", "BeeCoding.dll"]
 
 # --- default: web + judge in one process (must stay the LAST stage) ---
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS web
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS web
 # util-linux gives prlimit, which the judge puts around the compiler
-RUN apt-get update && apt-get install -y --no-install-recommends gcc g++ bubblewrap util-linux \
+RUN apt-get update && apt-get install -y --no-install-recommends gcc-14 g++-14 bubblewrap util-linux \
     && rm -rf /var/lib/apt/lists/* \
+    && ln -s gcc-14 /usr/bin/gcc && ln -s g++-14 /usr/bin/g++ \
     && mkdir /data && chown app:app /data
 WORKDIR /app
 COPY --from=build /app .

@@ -374,6 +374,8 @@ benar, log ini akan menunjukkan job masuk & verdict keluar. Kalau macet di statu
 `Queued` selamanya, cek `Judge__Queue__RedisConnectionString` di **kedua** container
 sama-sama menunjuk Redis yang sama.
 
+**Versi compiler:** image `judge`, `web`, dan `lsp` memasang GCC 14 (`lsp` juga clangd 19) di atas `10.0-noble`, sama dengan server produksi (Debian 13). GCC 13 bawaan noble hanya memperingatkan hal yang ditolak GCC 14, sehingga verdict bisa berbeda.
+
 ### 4.5 IntelliSense (clangd) sebagai image ketiga (opsional)
 
 Target `lsp` di Dockerfile + `docker-compose.lsp.yml`, ditumpuk di atas setup split:

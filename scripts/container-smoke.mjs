@@ -1,5 +1,5 @@
 // Smoke test of a running stack (the containers workflow; also works against a local app). Needs the demo seed and Admin__Emails=teacher@demo.test.
-//   node scripts/container-smoke.mjs          sign in, judge AC/WA/TLE, IntelliSense through the clangd node
+//   node scripts/container-smoke.mjs          sign in, judge AC/WA/TLE/CE (CE needs GCC 14), IntelliSense through the clangd node
 //   node scripts/container-smoke.mjs judge    judging only (after Redis was restarted or wiped)
 const B = process.env.BASE_URL ?? 'http://127.0.0.1:8080';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -23,6 +23,8 @@ for (const [want, code] of [
   ['Accepted', '#include <stdio.h>\nint main(){puts("Halo Dunia");}'],
   ['WrongAnswer', '#include <stdio.h>\nint main(){puts("salah");}'],
   ['TimeLimit', 'int main(){for(;;);}'],
+  // GCC 14 rejects a call to an undeclared function, GCC 13 only warns: fails here if the image drifts from production's compiler.
+  ['CompileError', 'int main(){ puts("Halo Dunia"); }'],
 ]) {
   await sleep(11_000);   // the submit cool-down
   const { submissionId } = await api(`/api/practice/${slug}/submit`, 'POST', { code, language: 'c' });
