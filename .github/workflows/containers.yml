@@ -1,0 +1,78 @@
+name: Container images
+
+# Builds the three images (web-slim, judge, lsp), starts the split stack and exercises it. Never part of a release:
+# run it by hand (Actions -> Container images -> Run workflow), or push a branch called container-test.
+on:
+  workflow_dispatch:
+  push:
+    branches: [container-test]
+
+permissions:
+  contents: read
+
+env:
+  COMPOSE: docker compose -f docker-compose.split.yml -f docker-compose.lsp.yml -f docker-compose.ci.yml
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Allow user namespaces on the runner (bubblewrap)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - name: Settings for this run
+        run: |
+          printf 'LSP_NODE_TOKEN=%s\nADMIN_EMAILS=teacher@demo.test\n' "$(openssl rand -hex 32)" > .env
+          cat > docker-compose.ci.yml <<'YAML'
+          services:
+            beecoding:
+              environment:
+                Seed__Demo: "true"
+            beecoding-judge:
+              security_opt: ["seccomp=unconfined", "apparmor=unconfined", "systempaths=unconfined"]
+          YAML
+          $COMPOSE config -q
+
+      - name: Build the images
+        run: |
+          $COMPOSE build
+          docker images --format '{{.Repository}}  {{.Size}}' | grep beecoding
+
+      - name: Start
+        run: |
+          $COMPOSE up -d
+          for i in $(seq 60); do curl -fsS http://127.0.0.1:8080/health/ready && exit 0; sleep 2; done
+          exit 1
+
+      - name: Judge and IntelliSense
+        run: node scripts/container-smoke.mjs
+
+      - name: Judging survives a Redis restart
+        run: |
+          $COMPOSE restart redis
+          node scripts/container-smoke.mjs judge
+
+      - name: Judging survives Redis losing its data
+        run: |
+          $COMPOSE exec -T redis redis-cli flushall
+          node scripts/container-smoke.mjs judge
+
+      - name: Judge and clangd cannot get out
+        run: |
+          for s in beecoding-judge beecoding-lsp; do
+            if $COMPOSE exec -T $s timeout 5 bash -c 'exec 3<>/dev/tcp/1.1.1.1/443' 2>/dev/null; then echo "FAIL $s reaches the internet"; exit 1; fi
+            echo "PASS $s has no way out"
+          done
+          if $COMPOSE exec -T beecoding-lsp timeout 5 bash -c 'exec 3<>/dev/tcp/redis/6379' 2>/dev/null; then echo "FAIL lsp reaches redis"; exit 1; fi
+          echo "PASS lsp cannot reach redis"
+
+      - name: Logs
+        if: always()
+        run: $COMPOSE ps -a && $COMPOSE logs --no-color --tail 150
