@@ -330,6 +330,7 @@ builder.Services.AddHostedService<DeletedUserJanitor>();
 builder.Services.AddHostedService<GroupScheduleNotifier>();
 builder.Services.AddHostedService<StatementImageJanitor>();
 builder.Services.AddHostedService<AuditLogJanitor>();
+builder.Services.AddHostedService<ExamIpJanitor>();
 builder.Services.AddHostedService<LspUsageSampler>();
 builder.Services.AddHostedService<AiReviewJanitor>();
 builder.Services.AddHostedService<BeeCoding.Services.Lti.LtiSyncRetryJanitor>();

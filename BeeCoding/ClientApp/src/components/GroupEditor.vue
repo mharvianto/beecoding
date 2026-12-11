@@ -19,7 +19,7 @@ const fromLocalInput = (v) => (v ? new Date(v).toISOString() : null);
 
 const title = ref(props.group?.title || '');
 const hidden = ref(!!props.group?.hidden);
-const exam = ref({ examMode: !!props.group?.examMode, blockPaste: !!props.group?.blockPaste, noAiHints: !!props.group?.noAiHints });
+const exam = ref({ examMode: !!props.group?.examMode, blockPaste: !!props.group?.blockPaste, noAiHints: !!props.group?.noAiHints, allowedIps: props.group?.allowedIps || '' });
 const archived = ref(!!props.group?.archived);
 const opensAt = ref(toLocalInput(props.group?.opensAt));
 const closesAt = ref(toLocalInput(props.group?.closesAt));

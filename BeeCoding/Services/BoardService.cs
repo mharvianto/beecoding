@@ -151,10 +151,14 @@ public class BoardService(AppDbContext db, VisibilityService vis)
                 Math.Clamp(h.Count, 1, Services.Ai.AiHintProgressService.MaxLevel), h.UpdatedAt)).ToList();
         }
 
+        var ipFlags = viewerIsStaff
+            ? await ExamIps.FlagsAsync(_db, board, selected.Select(p => p.GroupId ?? 0), studentMembers.Select(m => m.UserId).ToList())
+            : null;
+
         return new ProgressBoardDto(
             board.Id, board.ExamMode, viewerIsStaff,
             studentDtos,
             problems.Select(p => Mapping.ToSummary(p, examByProblem[p.Id])).ToList(),
-            cells, hints);
+            cells, hints, ipFlags);
     }
 }

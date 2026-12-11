@@ -67,6 +67,7 @@ public class ProblemsController(AppDbContext db, BoardService boards, Visibility
         if (!staff && !GroupAccess.StudentVisible(p, now)) return NotFound();
         if (staff) return Mapping.ToOwnerDto(p);
         var boardFlags = await _db.Boards.AsNoTracking().FirstAsync(b => b.Id == boardId.Value);
+        await ExamIps.RecordAsync(_db, boardFlags, p, UserId, ExamIps.Of(HttpContext));
         return Mapping.ToStudentDto(p, boardFlags, GroupAccess.IsClosed(p, now));
     }
 

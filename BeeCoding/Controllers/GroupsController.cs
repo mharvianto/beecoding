@@ -42,7 +42,7 @@ public class GroupsController(AppDbContext db, BoardService boards, VisibilitySe
         // problems they can see in them.
         return groups
             .Where(g => staff || (!g.Hidden && !(g.OpensAt > now)))
-            .Select(g => ToDto(g, now, staff ? g.Problems.Count : g.Problems.Count(p => !p.Hidden)))
+            .Select(g => ToDto(g, now, staff ? g.Problems.Count : g.Problems.Count(p => !p.Hidden), staff))
             .ToList();
     }
 
@@ -116,8 +116,8 @@ public class GroupsController(AppDbContext db, BoardService boards, VisibilitySe
         return NoContent();
     }
 
-    private static ProblemGroupDto ToDto(ProblemGroup g, DateTime now, int problemCount) =>
-        new(g.Id, g.Title, g.Position, g.Hidden, g.ExamMode, g.OpensAt, g.ClosesAt, GroupAccess.State(g, now), problemCount, g.BlockPaste, g.NoAiHints, g.Archived);
+    private static ProblemGroupDto ToDto(ProblemGroup g, DateTime now, int problemCount, bool staff = true) =>
+        new(g.Id, g.Title, g.Position, g.Hidden, g.ExamMode, g.OpensAt, g.ClosesAt, GroupAccess.State(g, now), problemCount, g.BlockPaste, g.NoAiHints, g.Archived, staff ? g.AllowedIps : "");
 
     // Group changes can flip what students see (visibility, exam mode), so refresh every
     // open board the same way the board-wide exam toggle does.

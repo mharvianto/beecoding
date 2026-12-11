@@ -23,6 +23,10 @@ import { docLang } from '../lib/docLang';
       <li><strong>Technical data</strong> — a single authentication cookie to keep you
         signed in, and standard server logs (timestamps, IP address, error traces) kept for
         security and debugging.</li>
+      <li><strong>Exam addresses</strong> — while a problem is in exam mode (or its group names expected
+        networks), the IP addresses you work on it from are stored with the time you were last seen
+        there. Only the teachers of that board can see them, as a hint to look at the work, and they
+        are deleted automatically after 90 days by default.</li>
       <li><strong>AI tutor prompts</strong> — only if the Operator has enabled the optional
         AI tutor. See section 4.</li>
     </ul>
@@ -116,6 +120,10 @@ import { docLang } from '../lib/docLang';
         dinding, catatan, komentar, dan reaksi yang Anda buat.</li>
       <li><strong>Data teknis</strong> — satu cookie autentikasi agar Anda tetap masuk, dan log
         server standar (waktu, alamat IP, jejak galat) yang disimpan untuk keamanan dan debugging.</li>
+      <li><strong>Alamat saat ujian</strong> — selama soal berada dalam mode ujian (atau grupnya menyebut
+        jaringan yang diharapkan), alamat IP tempat Anda mengerjakannya disimpan bersama waktu terakhir
+        Anda terlihat. Hanya guru board tersebut yang dapat melihatnya, sebagai petunjuk untuk memeriksa
+        pekerjaan, dan alamat itu dihapus otomatis setelah 90 hari secara bawaan.</li>
       <li><strong>Prompt tutor AI</strong> — hanya jika Operator mengaktifkan tutor AI opsional.
         Lihat bagian 4.</li>
     </ul>

@@ -36,6 +36,8 @@ public class SubmissionsController(AppDbContext db, BoardService boards, Visibil
         bool staffSubmitter = _vis.IsStaff(membership.Role) || IsAdminUser(_admin);
         var now = DateTime.UtcNow;
         if (!staffSubmitter && !GroupAccess.StudentVisible(problem, now)) return NotFound();
+        if (!staffSubmitter)
+            await ExamIps.RecordAsync(_db, await _db.Boards.AsNoTracking().FirstAsync(b => b.Id == problem.BoardId), problem, UserId, ExamIps.Of(HttpContext));
         if (!staffSubmitter && GroupAccess.IsClosed(problem, now))
             return BadRequest("This session is closed — submissions are no longer accepted.");
         if (string.IsNullOrWhiteSpace(dto.Code)) return BadRequest("Code is empty.");

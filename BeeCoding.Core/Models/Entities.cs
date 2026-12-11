@@ -155,6 +155,10 @@ public class Board
     public bool BlockPaste { get; set; }
     /// <summary>For ungrouped problems: the AI tutor refuses students.</summary>
     public bool NoAiHints { get; set; }
+    /// <summary>For ungrouped problems: networks the exam is expected to be taken from ("10.0.0.0/24, 203.0.113.7"). Empty = no expectation.
+    /// Only ever used to flag a student to the teacher, never to refuse one.</summary>
+    [MaxLength(300)]
+    public string AllowedIps { get; set; } = "";
 
     /// <summary>Lecturing / live-coding mode: the teacher's editor buffer is streamed to
     /// students (read-only) so they can follow along; students still code, run and ask the AI.</summary>
@@ -205,6 +209,9 @@ public class ProblemGroup
     public bool ExamMode { get; set; }
     public bool BlockPaste { get; set; }
     public bool NoAiHints { get; set; }
+    /// <summary>Like <see cref="Board.AllowedIps"/>, for this group's problems.</summary>
+    [MaxLength(300)]
+    public string AllowedIps { get; set; } = "";
 
     /// <summary>A finished session kept for reference and re-practice: listed apart from the current ones, readable AND open for
     /// submissions even after <see cref="ClosesAt"/>. <see cref="Hidden"/> and <see cref="OpensAt"/> still keep it invisible.</summary>
@@ -912,6 +919,24 @@ public class AiReviewResult
     [System.ComponentModel.DataAnnotations.MaxLength(64)] public string ContentHash { get; set; } = "";
     public string Json { get; set; } = "";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>An address a student worked on an exam problem from: one row per student, scope (board + group, 0 = ungrouped) and address, so the
+/// teacher can see a student who moved between networks. Written only while the problem is in exam mode or its group names allowed networks;
+/// deleted by ExamIpJanitor after Exam:IpRetentionDays. Shown to board staff only.</summary>
+public class ExamIp
+{
+    public int Id { get; set; }
+    public int UserId { get; set; }
+    public User? User { get; set; }
+    public int BoardId { get; set; }
+    public Board? Board { get; set; }
+    /// <summary>0 = the board's ungrouped problems.</summary>
+    public int GroupId { get; set; }
+    [MaxLength(45)]
+    public string Ip { get; set; } = "";
+    public DateTime FirstAt { get; set; } = DateTime.UtcNow;
+    public DateTime LastAt { get; set; } = DateTime.UtcNow;
 }
 
 /// <summary>Per-day rollup of a user's AI usage (hint + recommendation calls).</summary>

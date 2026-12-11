@@ -71,8 +71,8 @@ public record DeleteAccountDto(string Password, bool DeleteOwnedBoards = false, 
 // ---- Boards ----
 public record CreateBoardDto(string Title, int? OrganizationId = null);
 public record JoinBoardDto(string Code);
-public record UpdateBoardDto(bool? ExamMode, bool? ProtectContent, bool? LecturingMode, string? Tags = null, bool? AllowProposals = null, bool? BlockPaste = null, bool? NoAiHints = null);
-public record BoardDto(int Id, string Slug, string Title, string JoinCode, bool ExamMode, bool ProtectContent, bool LecturingMode, bool IsOwner, string Role, int MemberCount, int ProblemCount, int? OrganizationId = null, string? OrganizationName = null, string Tags = "", bool AllowProposals = true, bool BlockPaste = false, bool NoAiHints = false);
+public record UpdateBoardDto(bool? ExamMode, bool? ProtectContent, bool? LecturingMode, string? Tags = null, bool? AllowProposals = null, bool? BlockPaste = null, bool? NoAiHints = null, string? AllowedIps = null);
+public record BoardDto(int Id, string Slug, string Title, string JoinCode, bool ExamMode, bool ProtectContent, bool LecturingMode, bool IsOwner, string Role, int MemberCount, int ProblemCount, int? OrganizationId = null, string? OrganizationName = null, string Tags = "", bool AllowProposals = true, bool BlockPaste = false, bool NoAiHints = false, string AllowedIps = "");
 
 /// <summary>CanBeTeacher (staff only): the account is a Teacher's, so the owner may lift this student membership to teacher.</summary>
 public record MemberDto(int UserId, string DisplayName, string Role, bool HiddenByTeacher, bool CanBeTeacher = false);
@@ -132,9 +132,9 @@ public record StudentProblemDto(
 /// <summary>State is "Upcoming" (before OpensAt), "Closed" (after ClosesAt) or "Open".</summary>
 public record ProblemGroupDto(
     int Id, string Title, int Position, bool Hidden, bool ExamMode,
-    DateTime? OpensAt, DateTime? ClosesAt, string State, int ProblemCount, bool BlockPaste = false, bool NoAiHints = false, bool Archived = false);
+    DateTime? OpensAt, DateTime? ClosesAt, string State, int ProblemCount, bool BlockPaste = false, bool NoAiHints = false, bool Archived = false, string AllowedIps = "");
 // BlockPaste / NoAiHints / Archived null = leave as it is (off on a new group).
-public record UpsertProblemGroupDto(string Title, bool Hidden, bool ExamMode, DateTime? OpensAt, DateTime? ClosesAt, bool? BlockPaste = null, bool? NoAiHints = null, bool? Archived = null);
+public record UpsertProblemGroupDto(string Title, bool Hidden, bool ExamMode, DateTime? OpensAt, DateTime? ClosesAt, bool? BlockPaste = null, bool? NoAiHints = null, bool? Archived = null, string? AllowedIps = null);
 public record ReorderGroupsDto(List<int> Order);   // group ids, new top-to-bottom order
 public record MoveProblemDto(int? GroupId);        // null => ungrouped
 
@@ -472,6 +472,11 @@ public record ProgressCellDto(
 /// <summary>Staff-only: how deep a student is into the AI tutor's hints on one problem right now (1..4). No text, just the level.</summary>
 public record HintSignalDto(int UserId, int ProblemId, int Level, DateTime LastAt);
 
+/// <summary>Staff-only: what is worth a look about the addresses one student used in one exam scope (a group, or 0 = ungrouped problems).
+/// Outside = an address outside the scope's allowed networks; SharedWith = other students seen at one of the same addresses
+/// (only counted when the scope names no networks). A hint for the teacher, not proof.</summary>
+public record IpFlagDto(int UserId, int GroupId, string? GroupTitle, List<string> Ips, bool Outside, int SharedWith);
+
 public record ProgressBoardDto(
     int BoardId,
     bool ExamMode,
@@ -479,7 +484,8 @@ public record ProgressBoardDto(
     List<MemberDto> Students,
     List<ProblemSummaryDto> Problems,
     List<ProgressCellDto> Cells,
-    List<HintSignalDto>? Hints = null);   // staff only — null for a student
+    List<HintSignalDto>? Hints = null,   // staff only — null for a student
+    List<IpFlagDto>? IpFlags = null);    // staff only
 
 public record ProblemSummaryDto(int Id, string Slug, string Title, int Position, int TimeLimitMs, int MemoryLimitKb, string AllowedLanguages, string Tags, string Level,
     int? GroupId = null, string? GroupTitle = null, bool ExamMode = false);

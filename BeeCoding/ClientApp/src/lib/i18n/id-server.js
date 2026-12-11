@@ -205,4 +205,6 @@ export default {
   "The judge is busy right now — try again in a moment.": "Judge sedang sibuk — coba lagi sebentar lagi.",
   "Give the token a name (up to 80 characters).": "Beri nama token (maksimal 80 karakter).",
   "You can have at most {p0} tokens. Revoke one first.": "Maksimal {p0} token. Cabut salah satu dulu.",
+  "“{p0}” is not an address or a range like 10.0.0.0/24.": "“{p0}” bukan alamat atau rentang seperti 10.0.0.0/24.",
+  "Too many allowed networks (300 characters at most).": "Terlalu banyak jaringan (maksimal 300 karakter).",
 };

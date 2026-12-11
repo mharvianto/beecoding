@@ -41,6 +41,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<AiHintEvent> AiHintEvents => Set<AiHintEvent>();
     public DbSet<BankProblemShare> BankProblemShares => Set<BankProblemShare>();
     public DbSet<AuditLogEntry> AuditLogEntries => Set<AuditLogEntry>();
+    public DbSet<ExamIp> ExamIps => Set<ExamIp>();
     public DbSet<ApiToken> ApiTokens => Set<ApiToken>();
     public DbSet<OAuthClient> OAuthClients => Set<OAuthClient>();
     public DbSet<OAuthCode> OAuthCodes => Set<OAuthCode>();
@@ -88,6 +89,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
         b.Entity<Board>().HasIndex(x => x.JoinCode).IsUnique();
         b.Entity<Board>().HasIndex(x => x.Slug).IsUnique();
+        b.Entity<ExamIp>().HasIndex(x => new { x.BoardId, x.GroupId, x.UserId, x.Ip }).IsUnique();
+        b.Entity<ExamIp>().HasIndex(x => x.LastAt);
         b.Entity<Board>().HasQueryFilter(x => x.DeletedAt == null);
         b.Entity<Board>()
             .HasOne(x => x.Owner).WithMany()

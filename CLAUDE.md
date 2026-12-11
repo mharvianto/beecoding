@@ -167,6 +167,10 @@ ungrouped problems). Exam mode is therefore per problem, not per board —
 `VisibilityService` takes an `examMode` bool rather than a `Board`. Always `Include(Group)`
 where you call `GroupAccess`; an unloaded group on a grouped problem fails closed.
 
+### Exam addresses (flag, never refuse)
+
+While a problem is in exam mode, or its group (`ProblemGroup.AllowedIps`; `Board.AllowedIps` for ungrouped ones) names expected networks, `ExamIps.RecordAsync` stores the student's address as an `ExamIp` row (board + group, 0 = ungrouped, + address; at most one write a minute) when they open the problem (`ProblemsController.Get`) or submit; staff are not recorded and a failure never fails the request. `BuildProgressAsync` gives STAFF only `IpFlags` (outside the networks, several addresses, or the same address as other students when no networks are named: a school lab behind one NAT will flag everyone, so name the networks there); the Grid shows a "check address" chip. Nothing is ever refused because of an address. `ExamIpJanitor` deletes rows not seen for `Exam:IpRetentionDays` (90, 0 = keep). The address is `RemoteIpAddress` after forwarded headers, so `Security:TrustAllProxies` must be right behind a public proxy. The privacy page names it in both languages.
+
 ### Problem feedback (likes + reports)
 
 Anyone who can open a problem can like it and report it as wrong (input that doesn't match the statement or

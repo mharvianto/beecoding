@@ -1739,4 +1739,10 @@ export default {
   "Open the AI tutor. It reads your code and error messages and gives hints, not the answer; asking again gives more detail. There is a daily limit, and your teacher can see on the board that you asked.": "Buka tutor AI. Ia membaca kode dan pesan error Anda lalu memberi petunjuk, bukan jawaban; kalau diminta lagi, petunjuknya lebih rinci. Ada jatah harian, dan guru bisa melihat di board bahwa Anda memintanya.",
   "Open the AI tutor. It reads your code and error messages and gives hints, not the answer; asking again gives more detail. There is a daily limit.": "Buka tutor AI. Ia membaca kode dan pesan error Anda lalu memberi petunjuk, bukan jawaban; kalau diminta lagi, petunjuknya lebih rinci. Ada jatah harian.",
   "Wait a moment after Run before pressing Submit.": "Tunggu sebentar sesudah Jalankan sebelum menekan Kirim.",
+  "Expected networks (optional)": "Jaringan yang diharapkan (opsional)",
+  "Addresses students use in an exam problem are kept for a while. Someone working from elsewhere is marked in the Grid for you to look at; they are never blocked.": "Alamat yang dipakai siswa pada soal ujian disimpan beberapa waktu. Siswa yang bekerja dari tempat lain diberi tanda di Grid untuk Anda periksa; mereka tidak pernah diblokir.",
+  "outside the expected networks": "di luar jaringan yang diharapkan",
+  "{n} different addresses": "{n} alamat berbeda",
+  "same address as {n} other student(s)": "alamat sama dengan {n} siswa lain",
+  "check address": "periksa alamat",
 };

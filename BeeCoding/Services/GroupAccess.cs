@@ -54,7 +54,7 @@ public static class GroupAccess
     {
         if (string.IsNullOrWhiteSpace(dto.Title)) return "A group needs a title.";
         if (dto.OpensAt is { } o && dto.ClosesAt is { } c && c <= o) return "The close time must be after the open time.";
-        return null;
+        return ExamIps.Normalize(dto.AllowedIps).Error;
     }
 
     public static void Apply(ProblemGroup g, UpsertProblemGroupDto dto)
@@ -65,6 +65,7 @@ public static class GroupAccess
         g.ExamMode = dto.ExamMode;
         g.BlockPaste = dto.BlockPaste ?? g.BlockPaste;
         g.NoAiHints = dto.NoAiHints ?? g.NoAiHints;
+        if (dto.AllowedIps is not null) g.AllowedIps = ExamIps.Normalize(dto.AllowedIps).Clean;
         g.Archived = dto.Archived ?? g.Archived;
         var opens = dto.OpensAt?.ToUniversalTime();
         var closes = dto.ClosesAt?.ToUniversalTime();

@@ -11,6 +11,7 @@ const props = defineProps({
   problems: Array,
   cells: Array,
   hints: { type: Array, default: () => [] },   // staff only: [{ userId, problemId, level, lastAt }] — AI tutor hint depth right now
+  ipFlags: { type: Array, default: () => [] },   // staff only: [{ userId, groupId, groupTitle, ips, outside, sharedWith }] — addresses worth a look
   isStaff: Boolean,
   canRemove: Boolean,   // board owner: may remove a student from the board
   currentUserId: Number,
@@ -42,6 +43,20 @@ const hintMap = computed(() => {
 const hint = (u, p) => hintMap.value[`${u}:${p}`];
 const stuck = (u, p) => (hint(u, p)?.level ?? 0) >= NEEDS_HELP_LEVEL && !cell(u, p)?.latest;
 const needsHelp = (u) => props.problems.some((p) => stuck(u, p.id));
+
+// One chip per student; the tooltip says which exam and why. A hint for the teacher, never proof.
+const ipNotes = computed(() => {
+  const m = {};
+  for (const f of props.ipFlags) {
+    const where = f.groupTitle ? `${f.groupTitle}: ` : '';
+    const why = [];
+    if (f.outside) why.push(tr('outside the expected networks'));
+    if (f.ips.length > 1) why.push(tr('{n} different addresses', { n: f.ips.length }));
+    if (f.sharedWith > 0) why.push(tr('same address as {n} other student(s)', { n: f.sharedWith }));
+    (m[f.userId] ||= []).push(`${where}${why.join(', ')} (${f.ips.join(', ')})`);
+  }
+  return m;
+});
 
 function solvedCount(userId) {
   return props.problems.filter((p) => cell(userId, p.id)?.latest).length;
@@ -97,6 +112,8 @@ const sortedStudents = computed(() => {
             <span v-if="s.userId === currentUserId" class="text-xs text-slate-500 dark:text-slate-400"> {{ tr('(you)') }}</span>
             <span v-if="isStaff && needsHelp(s.userId)" class="ml-2 text-[11px] px-1.5 py-0.5 rounded border bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30"
                   :title="tr('Asked the AI tutor for 3+ hints in a row on a problem that is not solved yet')">{{ tr('may need help') }}</span>
+            <span v-if="isStaff && ipNotes[s.userId]" class="ml-2 text-[11px] px-1.5 py-0.5 rounded border bg-sky-100 text-sky-700 border-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30"
+                  :title="ipNotes[s.userId].join('\n')">{{ tr('check address') }}</span>
             <button v-if="isStaff" @click="emit('toggle-hide', s)"
                     :aria-label="s.hiddenByTeacher ? 'Hidden from peers. Click to show.' : 'Visible to peers. Click to hide.'"
                     class="ml-2 text-[11px] px-1.5 py-0.5 rounded border"

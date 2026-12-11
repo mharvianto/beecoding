@@ -98,7 +98,7 @@ function scheduleRefresh() {
 
 // The board's own exam switches (ungrouped problems).
 async function saveExam(next) {
-  try { board.value = await api.patch(`/api/boards/${props.slug}`, { examMode: next.examMode, blockPaste: next.blockPaste, noAiHints: next.noAiHints }); }
+  try { board.value = await api.patch(`/api/boards/${props.slug}`, { examMode: next.examMode, blockPaste: next.blockPaste, noAiHints: next.noAiHints, allowedIps: next.allowedIps || '' }); }
   catch (e) { error.value = e.message; }
   await loadProgress();
 }
@@ -502,6 +502,7 @@ onBeforeUnmount(async () => {
       :problems="shownProblems"
       :cells="progress.cells"
       :hints="progress.hints || []"
+      :ip-flags="progress.ipFlags || []"
       :is-staff="progress.viewerIsStaff"
       :can-remove="board.isOwner"
       :current-user-id="auth.user?.id"
