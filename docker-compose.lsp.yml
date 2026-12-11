@@ -1,0 +1,32 @@
+# IntelliSense on its own container, on top of the split setup:
+#   docker compose -f docker-compose.split.yml -f docker-compose.lsp.yml up -d
+# .env needs LSP_NODE_TOKEN (a long random value, e.g. `openssl rand -hex 32`). Then, once: Admin -> System ->
+# "Share one clangd between students", or only a few editors get IntelliSense. See CONTAINERS.md §4.5.
+services:
+  beecoding:
+    networks: [editor]
+    environment:
+      Lsp__Enabled: "true"
+      Lsp__RemoteUrls__0: ws://beecoding-lsp:5100/lsp/node
+      Lsp__RemoteToken: ${LSP_NODE_TOKEN:?set LSP_NODE_TOKEN in .env}
+      Lsp__MaxConcurrent: "64"
+      Lsp__SharedMaxTotalSessions: ${LSP_MAX_EDITORS:-40}
+
+  beecoding-lsp:
+    build: { context: ., target: lsp }
+    image: beecoding-lsp:latest
+    restart: unless-stopped
+    environment:
+      Lsp__NodeToken: ${LSP_NODE_TOKEN:?set LSP_NODE_TOKEN in .env}
+      Lsp__SharedMaxProcesses: "3"
+      Lsp__SharedMaxTotalSessions: ${LSP_MAX_EDITORS:-40}
+    # clangd runs inside bubblewrap here too (a student's #include must not read this container); without these it does not start
+    # and editors keep basic completion.
+    security_opt: ["seccomp=unconfined", "apparmor=unconfined", "systempaths=unconfined"]
+    networks: [editor]   # only the web can reach it; it can reach nothing outside
+    mem_limit: 1500m
+    pids_limit: 512
+
+networks:
+  editor:
+    internal: true

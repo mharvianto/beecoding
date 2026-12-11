@@ -109,7 +109,7 @@ container has no user namespaces, so `appsettings.Development.json` sets it to f
   CONTAINERS.md §4 for splitting it into its own container image.
 - **`BeeCoding.Lsp`** — an optional standalone clangd node (see its `Program.cs`), so IntelliSense memory is not shared with the web tier
   or the judge. No DB, sign-in or API: the web app authenticates the student and relays the editor's WebSocket (`Lsp:RemoteUrls`) to
-  `/lsp/node` with a shared secret. Unused by default (clangd runs on the web machine). DEPLOY.md §2.7; it has no Dockerfile target yet.
+  `/lsp/node` with a shared secret. Unused by default (clangd runs on the web machine). DEPLOY.md §2.7; container: Dockerfile target `lsp` + `docker-compose.lsp.yml` (CONTAINERS.md §4.5).
 
 Two more projects in `BeeCoding.slnx` are not apps: `BeeCoding.Core.Postgres` (the PostgreSQL migrations) and `BeeCoding.Tests`.
 

@@ -375,6 +375,20 @@ benar, log ini akan menunjukkan job masuk & verdict keluar. Kalau macet di statu
 `Queued` selamanya, cek `Judge__Queue__RedisConnectionString` di **kedua** container
 sama-sama menunjuk Redis yang sama.
 
+### 4.5 IntelliSense (clangd) sebagai image ketiga (opsional)
+
+Target `lsp` di Dockerfile + `docker-compose.lsp.yml`, ditumpuk di atas setup split:
+
+```bash
+echo "LSP_NODE_TOKEN=$(openssl rand -hex 32)" >> .env
+docker compose -f docker-compose.split.yml -f docker-compose.lsp.yml up -d
+```
+
+- Node tidak punya database atau login: web yang mengecek siswa, lalu meneruskan WebSocket editor dengan token itu. Ia hanya ada di jaringan `editor` (`internal: true`, tanpa port publik, tidak bisa menjangkau Redis).
+- Setelah start pertama, nyalakan **Admin → System → "Share one clangd between students"** (tersimpan di database, bukan env). Tanpa itu hanya sedikit editor yang tersambung.
+- `LSP_MAX_EDITORS` (default 40) = jumlah editor sekaligus; sesuaikan dengan `mem_limit` node (uji 40 editor dengan file kecil memakai ±420 MB; kode kelas nyata lebih besar).
+- Cek sandbox: ketik `#include "/etc/passwd"` di editor, harus muncul "file not found".
+
 ---
 
 ## 5. Ringkasan — pilih yang mana?
