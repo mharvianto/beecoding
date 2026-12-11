@@ -57,6 +57,11 @@ public class RunController(IJudgeQueue queue, RateLimiter rate, IOptions<JudgeOp
         {
             return StatusCode(504, "The judge is busy. Try again shortly.");
         }
+        // The Redis broker timing out or being away (RedisTimeoutException is a TimeoutException, the rest are RedisException).
+        catch (Exception ex) when (ex is TimeoutException or StackExchange.Redis.RedisException)
+        {
+            return StatusCode(503, "The judge is busy. Try again shortly.");
+        }
     }
 
     // The judge keeps up to 4 MB of output, and a loop that prints forever fills all of it. A Run box has room for a screenful, so the browser
