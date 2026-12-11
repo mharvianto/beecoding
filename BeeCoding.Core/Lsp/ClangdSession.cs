@@ -117,7 +117,13 @@ public sealed class ClangdSession : ILspSession
 
         var proc = new Process { StartInfo = psi, EnableRaisingEvents = true };
         var session = new ClangdSession(proc, dir, mainFile);
-        proc.Exited += (_, _) => session.Exited?.Invoke();
+        proc.Exited += (_, _) =>
+        {
+            // Disposing cancels first, so only an exit nobody asked for is logged.
+            try { if (!session._cts.IsCancellationRequested) log.LogWarning("clangd exited by itself (exit code {Code})", proc.ExitCode); }
+            catch (Exception ex) when (ex is ObjectDisposedException or InvalidOperationException) { }
+            session.Exited?.Invoke();
+        };
         proc.ErrorDataReceived += (_, e) => { if (e.Data is { Length: > 0 }) log.LogTrace("clangd: {Line}", e.Data); };
 
         proc.Start();
@@ -129,13 +135,15 @@ public sealed class ClangdSession : ILspSession
     }
 
     /// <summary>The same command run under bubblewrap: no network or other namespaces, read-only /usr, a small tmpfs /tmp, and only the session's
-    /// workspace directory writable (mounted at the same path so clangd's file URIs still line up).</summary>
+    /// workspace directory writable (mounted at the same path so clangd's file URIs still line up).
+    /// No --die-with-parent: Linux ties it to the starting THREAD, and an idle pool thread exits after some seconds, killing clangd
+    /// under the editors. If the app dies, clangd exits because its stdin closes.</summary>
     internal static (string File, List<string> Args) Jail(string dir, string file, List<string> args, string bwrap = "/usr/bin/bwrap")
     {
         if (!File.Exists(bwrap)) throw new InvalidOperationException("Lsp:Sandbox is on but bubblewrap (" + bwrap + ") is not installed: refusing to run clangd unjailed.");
         var jail = new List<string>
         {
-            "--unshare-all", "--die-with-parent", "--new-session", "--clearenv",
+            "--unshare-all", "--new-session", "--clearenv",
             "--setenv", "PATH", "/usr/bin:/bin", "--setenv", "HOME", "/tmp",
             "--ro-bind", "/usr", "/usr", "--size", "268435456", "--tmpfs", "/tmp", "--proc", "/proc", "--dev", "/dev",
             "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64", "--symlink", "usr/bin", "/bin", "--symlink", "usr/sbin", "/sbin",
