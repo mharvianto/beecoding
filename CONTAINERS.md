@@ -76,7 +76,7 @@ runtime membungkus app, lalu app mau bikin isolasi lagi lewat `bwrap` untuk tiap
 murid):
 
 - **Docker**: coba jalankan dengan `--security-opt seccomp=unconfined --security-opt
-  apparmor=unconfined` supaya `bwrap` bisa bikin *user namespace* di dalam container. Image `judge` di §4 butuh yang ketiga juga, `--security-opt systempaths=unconfined`; dengan dua saja ia crash-loop (hasil uji split, Desember 2026).
+  apparmor=unconfined` supaya `bwrap` bisa bikin *user namespace* di dalam container. Image `judge` di §4 butuh yang ketiga juga, `--security-opt systempaths=unconfined`; dengan dua saja ia crash-loop (hasil uji split, Desember 2026). `docker-compose.split.yml` sudah mengaktifkan ketiganya untuk judge, dan `docker-compose.lsp.yml` untuk node clangd.
 - **Podman rootless**: ini yang genuinely lebih rumit — Podman sendiri *sudah* memakai user
   namespace untuk mode rootless-nya, jadi `bwrap` di dalamnya berarti **nested user
   namespace**. Saya belum pernah verifikasi resep yang pasti berhasil untuk kombinasi ini
@@ -266,8 +266,7 @@ yang beda dari web:
 
 **Sudah ada di repo:** `Dockerfile` punya target `judge` dan `web-slim` (web tanpa `gcc`/`bubblewrap`; stage terakhir, `web`, tetap
 default satu-image), dan `docker-compose.split.yml` menjalankan web + Redis + judge:
-`docker compose -f docker-compose.split.yml up -d`. Belum pernah dibangun/dijalankan dengan Docker/Podman (dev container tidak punya
-keduanya). Web dengan `Judge__Queue__Backend=redis` **tidak lagi** memeriksa `gcc`/`bwrap` saat start (itu tugas image judge).
+`docker compose -f docker-compose.split.yml up -d`. Sudah dibangun dan dijalankan dengan Docker 26 di Debian 13 (Desember 2026); Podman belum. Web dengan `Judge__Queue__Backend=redis` **tidak lagi** memeriksa `gcc`/`bwrap` saat start (itu tugas image judge).
 
 ### 4.1 Dockerfile — dua target dari satu file (ringkasan; file aslinya di root repo)
 
@@ -360,7 +359,7 @@ atas): service `beecoding-judge` **tidak menyentuh** SQLite atau SignalR sama se
 murni proses compute yang ambil job dari Redis, jalankan, kirim balik hasilnya. Beda dari
 menaikkan replika `beecoding` (web) yang langsung kena masalah state di §3.3.
 
-**Pagar luar untuk judge** (`docker-compose.split.yml`, belum dijalankan dengan Docker di sini): `beecoding-judge` hanya ada di jaringan `backend`
+**Pagar luar untuk judge** (`docker-compose.split.yml`): `beecoding-judge` hanya ada di jaringan `backend`
 (`internal: true`, tidak ada rute keluar, jadi kode siswa yang lolos dari `bwrap` tetap tidak bisa menghubungi internet atau jaringan lain), dan container-nya dibatasi
 `pids_limit` + `cpus` + `mem_limit`. Batas ini dikelola runtime container, tanpa perlu hak tulis ke cgroup. Pasang worker judge di node/VM khusus tanpa rahasia lain.
 Cgroup per-run (akurasi memori/CPU) sengaja belum dipasang: butuh delegasi cgroup ke container, yang melonggarkan isolasinya.

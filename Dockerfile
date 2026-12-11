@@ -9,10 +9,12 @@ ARG BASE_PATH=/
 ENV VITE_BASE_PATH=$BASE_PATH
 WORKDIR /src
 COPY . .
-# publish also runs `npm ci && npm run build` into wwwroot
-RUN dotnet publish BeeCoding/BeeCoding.csproj -c Release -o /app
-RUN dotnet publish BeeCoding.Judge/BeeCoding.Judge.csproj -c Release -o /app-judge
-RUN dotnet publish BeeCoding.Lsp/BeeCoding.Lsp.csproj -c Release -o /app-lsp
+# publish also runs `npm ci && npm run build` into wwwroot.
+# For this platform only: a portable publish carries the native libraries of Windows, macOS, Android and iOS too (web: 809 MB instead of 122).
+ARG TARGETARCH
+RUN dotnet publish BeeCoding/BeeCoding.csproj -c Release --os linux -a ${TARGETARCH:-amd64} --self-contained false -o /app
+RUN dotnet publish BeeCoding.Judge/BeeCoding.Judge.csproj -c Release --os linux -a ${TARGETARCH:-amd64} --self-contained false -o /app-judge
+RUN dotnet publish BeeCoding.Lsp/BeeCoding.Lsp.csproj -c Release --os linux -a ${TARGETARCH:-amd64} --self-contained false -o /app-lsp
 
 # --- judge only: pulls jobs from Redis, compiles + runs untrusted code, sends the verdict back. No database, no keys. ---
 FROM mcr.microsoft.com/dotnet/runtime:10.0 AS judge

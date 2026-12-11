@@ -35,8 +35,6 @@ jobs:
             beecoding:
               environment:
                 Seed__Demo: "true"
-            beecoding-judge:
-              security_opt: ["seccomp=unconfined", "apparmor=unconfined", "systempaths=unconfined"]
           YAML
           $COMPOSE config -q
 

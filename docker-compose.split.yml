@@ -36,10 +36,10 @@ services:
     depends_on: [redis]
     environment:
       Judge__Queue__RedisConnectionString: redis:6379
-      # bubblewrap needs unprivileged user namespaces. If this container refuses to start ("no usable sandbox"), enable the
-      # security_opt line below first (it needs all three); the last resort is Judge__RequireSandbox: "false" (rlimits only, weaker).
+      # The last resort where bubblewrap still cannot make namespaces on the host: Judge__RequireSandbox: "false" (rlimits only, weaker).
       # Judge__RequireSandbox: "false"
-    # security_opt: ["seccomp=unconfined", "apparmor=unconfined", "systempaths=unconfined"]   # (add no-new-privileges:true to the same list)
+    # Docker needs all three for bubblewrap to jail each run; without them this container refuses to start (tested on Docker 26, Debian 13).
+    security_opt: ["seccomp=unconfined", "apparmor=unconfined", "systempaths=unconfined"]
     # The judge runs students' code: on the internal network only (no way out of the host, it just reaches Redis), and the container itself
     # is capped as an outer fence behind the per-run rlimits. Raise pids_limit with MaxConcurrent (each run may fork up to 64).
     networks: [backend]
