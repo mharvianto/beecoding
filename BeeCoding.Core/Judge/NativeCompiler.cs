@@ -43,7 +43,7 @@ public class NativeCompiler(NativeToolchain tc, ILogger<NativeCompiler> log)
         if (_tc.BwrapUsable)
         {
             var b = new StringBuilder();
-            b.Append("--unshare-all --die-with-parent --new-session --clearenv ");
+            b.Append("--unshare-all " + _tc.NoUserns + "--die-with-parent --new-session --clearenv ");
             b.Append("--setenv PATH /usr/bin:/bin --setenv TMPDIR /tmp ");
             b.Append("--ro-bind /usr /usr --size 134217728 --tmpfs /tmp --proc /proc --dev /dev ");
             b.Append("--symlink usr/lib /lib --symlink usr/lib64 /lib64 ");

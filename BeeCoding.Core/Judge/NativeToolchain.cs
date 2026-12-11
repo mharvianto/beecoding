@@ -19,6 +19,8 @@ public class NativeToolchain(IOptions<JudgeOptions> options, ILogger<NativeToolc
     public string RunnerPath { get; private set; } = "";
     public bool BwrapUsable { get; private set; }
     public string BwrapPath { get; private set; } = "bwrap";
+    /// <summary>bwrap >= 0.8 can forbid student code from creating nested user namespaces (kernel attack surface); older ones lack the flag, so it is probed.</summary>
+    public string NoUserns { get; private set; } = "";
 
     private bool _initialized;
 
@@ -49,7 +51,9 @@ public class NativeToolchain(IOptions<JudgeOptions> options, ILogger<NativeToolc
         if (bw is not null)
         {
             BwrapPath = bw;
-            BwrapUsable = ProbeBwrap(bw);
+            BwrapUsable = ProbeBwrap(bw, "");
+            if (BwrapUsable && ProbeBwrap(bw, "--unshare-user --disable-userns ")) NoUserns = "--unshare-user --disable-userns ";
+            else if (BwrapUsable) _log.LogWarning("This bubblewrap has no --disable-userns: judged code may create nested user namespaces. Upgrade bubblewrap to 0.8 or newer.");
         }
         _log.LogInformation(
             "Sandbox mode: {Mode} (bwrap {State}). Time/memory limits are always enforced via rlimits.",
@@ -92,12 +96,12 @@ public class NativeToolchain(IOptions<JudgeOptions> options, ILogger<NativeToolc
         }
     }
 
-    private bool ProbeBwrap(string bwrapPath)
+    private bool ProbeBwrap(string bwrapPath, string extra)
     {
         try
         {
             using var p = Process.Start(new ProcessStartInfo(bwrapPath,
-                "--ro-bind / / --dev /dev --proc /proc --unshare-all /bin/true")
+                "--ro-bind / / --dev /dev --proc /proc --unshare-all " + extra + "/bin/true")
             {
                 RedirectStandardError = true,
                 RedirectStandardOutput = true,
