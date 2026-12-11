@@ -16,7 +16,8 @@ services:
     depends_on: [redis]
     networks: [backend, default]   # default = the outside world; only the web needs it
     ports:
-      - "8080:8080"
+      # This machine only, for a reverse proxy on the same host (Docker's published ports go around ufw). Set BIND=0.0.0.0 in .env to open it up.
+      - "${BIND:-127.0.0.1}:8080:8080"
     volumes:
       - beecoding-data:/data
     environment:

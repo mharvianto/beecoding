@@ -35,7 +35,7 @@ portable** ke Kubernetes.
 
 ## 1. Build image (dipakai sama-sama oleh Podman & Swarm)
 
-`Dockerfile`, `.dockerignore` dan `docker-compose.yml` sudah ada di root repo (satu image web, judge in-process, data di volume `/data`). **Belum pernah dibangun dengan Docker/Podman**, karena dev container tidak punya keduanya; yang sudah dicoba hanya publish + jalan dengan env yang sama. Bentuknya kira-kira:
+`Dockerfile`, `.dockerignore` dan `docker-compose.yml` sudah ada di root repo (satu image web, judge in-process, data di volume `/data`). **Belum pernah dibangun dengan Docker/Podman**, karena dev container tidak punya keduanya; yang sudah dicoba hanya publish + jalan dengan env yang sama. Port 8080 hanya dibuka di `127.0.0.1` (untuk reverse proxy di mesin yang sama); isi `BIND=0.0.0.0` di `.env` kalau harus diakses langsung dari komputer lain. Berlaku juga untuk `docker-compose.split.yml`. Bentuknya kira-kira:
 
 ```dockerfile
 # --- build SPA + publish ---
