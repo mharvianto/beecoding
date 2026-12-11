@@ -751,7 +751,7 @@ Contoh override via env:
 export ConnectionStrings__Default="Data Source=/var/lib/beecoding/beecoding.db"
 export Judge__MaxConcurrent=4
 export Judge__WorkRoot=/var/tmp/beecoding-judge
-export Lsp__Enabled=true          # setelah `apt install clangd`
+export Lsp__Enabled=true          # setelah `apt install clangd`; clangd jalan di dalam bubblewrap (Lsp__Sandbox, bawaan true: jangan dimatikan di server)
 export Admin__Token="$(openssl rand -hex 32)"   # aktifkan endpoint admin bank soal
 export Ai__Enabled=true; export Ai__ApiKey="nvapi-…"   # tutor AI
 ```
