@@ -39,8 +39,8 @@ npm run dev
 Demo login after first run: `teacher@demo.test` / `password`, board join code `DEMO01`.
 
 Backend-only compile check (fast, does not build the SPA): `dotnet build BeeCoding.csproj`
-from `BeeCoding/`, or `dotnet build BeeCoding.slnx` from the repo root for all three
-projects. `npm run build` in `BeeCoding/ClientApp/` is the frontend equivalent.
+from `BeeCoding/`, or `dotnet build BeeCoding.slnx` from the repo root for every
+project. `npm run build` in `BeeCoding/ClientApp/` is the frontend equivalent.
 
 ### Single-process build (what CI/production runs)
 
@@ -91,12 +91,12 @@ container has no user namespaces, so `appsettings.Development.json` sets it to f
 
 ## Architecture
 
-### Three projects, one judge core
+### Three apps, one shared core
 
 - **`BeeCoding.Core`** — shared library: EF Core `AppDbContext` + migrations, domain models
   (`Models/Entities.cs`, `Models/Dtos.cs`), and the judge engine itself (`Judge/`:
   `NativeCompiler`, `NativeSandbox`, `NativeToolchain`, `VerdictEvaluator`,
-  `JudgeQueue`/`RedisJudgeQueue`). No web/SignalR dependencies.
+  `JudgeQueue`/`RedisJudgeQueue`), and the clangd session classes (`Lsp/`). No controller, SignalR or auth code.
 - **`BeeCoding`** — the web app: controllers, SignalR hub, the Vue SPA (`ClientApp/` →
   `wwwroot/`), and everything that touches the database, auth, or notifies clients
   (`GradeResultConsumer` persists verdicts and pushes SignalR events after the judge engine
@@ -107,6 +107,11 @@ container has no user namespaces, so `appsettings.Development.json` sets it to f
   runs when `Judge:Queue:Backend=redis`; unused in the default single-process setup, where
   `BeeCoding` runs the judge in-process via an in-memory `Channel`. See DEPLOY.md §2.6 and
   CONTAINERS.md §4 for splitting it into its own container image.
+- **`BeeCoding.Lsp`** — an optional standalone clangd node (see its `Program.cs`), so IntelliSense memory is not shared with the web tier
+  or the judge. No DB, sign-in or API: the web app authenticates the student and relays the editor's WebSocket (`Lsp:RemoteUrls`) to
+  `/lsp/node` with a shared secret. Unused by default (clangd runs on the web machine). DEPLOY.md §2.7; it has no Dockerfile target yet.
+
+Two more projects in `BeeCoding.slnx` are not apps: `BeeCoding.Core.Postgres` (the PostgreSQL migrations) and `BeeCoding.Tests`.
 
 `Judge:Queue:UseRedis` / `Realtime:UseRedis` (`Program.cs`) independently toggle each
 subsystem between in-process and Redis-backed — read `Program.cs`'s DI wiring before
