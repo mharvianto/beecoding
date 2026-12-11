@@ -4,13 +4,17 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    command: ["redis-server", "--save", "", "--appendonly", "no"]   # a job queue, not data: a restart may drop queued runs
+    networks: [backend]
+    command: ["redis-server", "--save", "", "--appendonly", "yes"]   # queued submissions and unapplied verdicts survive a restart
+    volumes:
+      - redis-data:/data
 
   beecoding:
     build: { context: ., target: web-slim }
     image: beecoding-web:latest
     restart: unless-stopped
     depends_on: [redis]
+    networks: [backend, default]   # default = the outside world; only the web needs it
     ports:
       - "8080:8080"
     volumes:
@@ -32,12 +36,22 @@ services:
     environment:
       Judge__Queue__RedisConnectionString: redis:6379
       # bubblewrap needs unprivileged user namespaces. If this container refuses to start ("no usable sandbox"), enable the
-      # two security_opt lines first; the last resort is Judge__RequireSandbox: "false" (rlimits only, weaker).
+      # security_opt line below first (it needs all three); the last resort is Judge__RequireSandbox: "false" (rlimits only, weaker).
       # Judge__RequireSandbox: "false"
-    # security_opt: ["seccomp=unconfined", "apparmor=unconfined"]
+    # security_opt: ["seccomp=unconfined", "apparmor=unconfined", "systempaths=unconfined"]   # (add no-new-privileges:true to the same list)
+    # The judge runs students' code: on the internal network only (no way out of the host, it just reaches Redis), and the container itself
+    # is capped as an outer fence behind the per-run rlimits. Raise pids_limit with MaxConcurrent (each run may fork up to 64).
+    networks: [backend]
+    pids_limit: 512
+    cpus: 2
     deploy:
       replicas: 1   # stateless: raise it (or `docker compose up --scale beecoding-judge=3`) when runs queue up
     mem_limit: 4g
 
+networks:
+  backend:
+    internal: true   # no route outside: Redis, the web and the judge talk here, nothing else
+
 volumes:
+  redis-data:
   beecoding-data:
